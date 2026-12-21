@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="google-site-verification" content="T4i48ddGBSySvL5YQeiU-6RyntJj2jFOKPhCf8F2M1Q" />
+  <title>Caesar — Homepage</title>
+  <meta
+    name="description"
+    content="Caesar Homepage — AI enthusiast · Curious builder. Projects (llm-playground, automation-QD, diagram-skill) and blog notes."
+  />
+  <link rel="canonical" href="https://zyt0002.github.io/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Caesar — Homepage" />
+  <meta property="og:description" content="AI enthusiast · Curious builder. Building things, sharing ideas, and exploring AI." />
+  <meta property="og:image" content="https://zyt0002.github.io/assets/images/avatar.jpg" />
+  <meta property="og:url" content="https://zyt0002.github.io/" />
+  <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@type": "Person",
+      "name": "Caesar",
+      "image": "https://zyt0002.github.io/assets/images/avatar.jpg",
+      "url": "https://zyt0002.github.io/",
+      "email": "mailto:lori8@vip.qq.com",
+      "description": "AI enthusiast · Curious builder",
+      "sameAs": [
+        "https://github.com/zyt0002",
+        "https://www.zhihu.com/people/111-41-34-70"
+      ]
+    }
+  </script>
+  <link rel="icon" type="image/png" href="assets/images/favicon.png?v=20261220n" />
+  <link rel="apple-touch-icon" href="assets/images/favicon.png?v=20261220n" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="css/style.css?v=20261221f" />
+  <script
+    defer
+    src="https://cloud.umami.is/script.js"
+    data-website-id="02c80421-360e-4404-b495-39ca69e77713"
+    data-domains="zyt0002.github.io"
+  ></script>
+</head>
+<body>
+  <!-- 背景测绘细网格 -->
+  <div class="bg-grid" aria-hidden="true"></div>
+
+  <!-- 顶部极简导航栏 -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a href="#top" class="brand">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span class="brand-text">Caesar</span>
+      </a>
+
+      <nav class="nav-links" aria-label="主导航">
+        <a href="#projects">Project</a>
+        <a href="#blog">Blog</a>
+        <a href="#terminal">Console</a>
+      </nav>
+
+      <div class="topbar-actions">
+        <span class="clock-pill mono" id="live-clock" title="当前时间">UTC+8</span>
+
+        <button
+          type="button"
+          class="theme-switch"
+          id="theme-toggle"
+          aria-label="切换明暗主题 (快捷键 T)"
+          title="切换浅色 / 深色模式 (快捷键 T)"
+        >
+          <span class="switch-track">
+            <span class="switch-thumb"></span>
+          </span>
+          <span class="switch-label mono" id="theme-label">DAY</span>
+        </button>
+
+        <button
+          type="button"
+          class="menu-toggle"
+          id="menu-toggle"
+          aria-label="展开导航菜单"
+          aria-expanded="false"
+          aria-controls="mobile-nav"
+        >
+          <span class="menu-bars" aria-hidden="true">
+            <span></span>
+            <span></span>
+            <span></span>
+          </span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 窄屏下拉导航菜单 -->
+    <nav class="mobile-nav hidden" id="mobile-nav" aria-label="移动端导航">
+      <div class="mobile-nav-inner">
+        <a href="#projects"><span class="mono nav-num">01</span><span>Project</span></a>
+        <a href="#blog"><span class="mono nav-num">02</span><span>Blog</span></a>
+        <a href="#terminal"><span class="mono nav-num">03</span><span>Console</span></a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="top" class="container">
+    <!-- Hero：个人简介 + 互动示波器 -->
+    <section class="hero">
+      <div class="hero-left">
+        <div class="hero-header-row">
+          <div class="hero-header-text">
+            <div class="status-row mono">
+              <span class="status-badge">
+                <span class="pulse-dot"></span>
+                <span id="status-text">VIBING ONLINE</span>
+              </span>
+              <span class="divider">/</span>
+              <span id="profile-location">UTC+8</span>
+            </div>
+
+            <h1 class="hero-title" id="hero-headline"><!-- SSR:HEADLINE -->Hi, I’m Caesar.<!-- /SSR:HEADLINE --></h1>
+          </div>
+
+          <div class="hero-avatar-wrap" id="hero-avatar-wrap">
+            <img
+              class="hero-avatar"
+              id="hero-avatar"
+              src="assets/images/avatar.jpg"
+              alt="Caesar Avatar"
+            />
+          </div>
+        </div>
+
+        <p class="hero-bio" id="hero-bio"><!-- SSR:BIO --><span class="hero-bio-line">AI enthusiast · Curious builder.</span><span class="hero-bio-line">Curious about AI, human cognition, and the future.</span><span class="hero-bio-line">Building things, sharing ideas, and occasionally playing basketball.</span><!-- /SSR:BIO --></p>
+
+        <div class="hero-actions" id="hero-links"><!-- SSR:LINKS --><a class="link-chip primary-chip" href="https://github.com/zyt0002" target="_blank" rel="noopener noreferrer"><span>GitHub</span><span class="mono">↗</span></a><a class="link-chip" href="mailto:lori8@vip.qq.com" title="lori8@vip.qq.com"><span>Email</span><span class="mono">✉</span></a><button type="button" class="social-icon-btn" data-social="wechat" title="微信公众号：头大网络" aria-label="微信公众号：头大网络"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9.5 4C5.36 4 2 6.86 2 10.4c0 2.02 1.1 3.82 2.82 5L4.1 17.6l2.46-1.23c.92.28 1.9.43 2.94.43.28 0 .56-.02.83-.05a5.65 5.65 0 0 1-.33-1.92c0-3.32 3.04-6.02 6.8-6.02.3 0 .6.02.89.06C16.95 6.06 13.56 4 9.5 4zm-2.4 4.8a1.05 1.05 0 1 1 0 2.1 1.05 1.05 0 0 1 0-2.1zm4.8 0a1.05 1.05 0 1 1 0 2.1 1.05 1.05 0 0 1 0-2.1zm4.9 1.3c-3.2 0-5.8 2.16-5.8 4.82 0 2.66 2.6 4.82 5.8 4.82.78 0 1.52-.13 2.2-.36l1.94.97-.56-1.76c1.3-.9 2.12-2.22 2.12-3.67 0-2.66-2.6-4.82-5.7-4.82zm-1.95 3.6a.85.85 0 1 1 0 1.7.85.85 0 0 1 0-1.7zm3.8 0a.85.85 0 1 1 0 1.7.85.85 0 0 1 0-1.7z"/></svg><span>公众号</span></button><a class="social-icon-btn" data-social="zhihu" href="https://www.zhihu.com/people/111-41-34-70" target="_blank" rel="noopener noreferrer" title="知乎主页" aria-label="知乎主页"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5.72 5.56h3.95v1.6H7.96c-.12 1.24-.26 2.25-.44 3.08h2.66v1.6H7.22c-.04.24-.08.47-.13.71l2.86 3.55-1.26 1.15-2.06-2.85c-.62 1.55-1.58 2.86-2.88 3.92l-1.15-1.22c1.73-1.46 2.74-3.28 3.06-5.26H3v-1.6h2.85c.16-.86.28-1.88.38-3.08H4.68c-.28.86-.63 1.62-1.05 2.29L2.35 8.6c.88-1.37 1.51-3.13 1.9-5.27l1.64.26c-.14.7-.31 1.36-.52 1.97h.35zm6.57-.26h8.7v13.26h-3.66l-1.92 1.44-.74-1.44h-2.38V5.3zm1.65 1.62v10.02h1.68l.45.82 1.07-.82h2.2V6.92h-5.4z"/></svg><span>知乎</span></a><!-- /SSR:LINKS --></div>
+
+        <div class="spec-strip" id="hero-metrics"><!-- SSR:METRICS --><div class="spec-cell"><span class="spec-label">FOCUS</span><span class="spec-value">LLM &amp; Agent</span></div><div class="spec-cell"><span class="spec-label">STACK</span><span class="spec-value">Python &amp; AI Tools</span></div><div class="spec-cell"><span class="spec-label">MODE</span><span class="spec-value">Build &amp; Share</span></div><!-- /SSR:METRICS --></div>
+      </div>
+
+      <!-- 右侧：可把玩的信号示波器（默认 ECG 生物医学心电模式） -->
+      <aside class="scope-panel" aria-label="互动信号示波器">
+        <div class="scope-header mono">
+          <div class="scope-title">
+            <span class="led-indicator" id="scope-led"></span>
+            <span>OSC // SIGNAL PLAYGROUND</span>
+          </div>
+          <span class="scope-fps" id="scope-readout">72 BPM</span>
+        </div>
+
+        <div class="scope-screen-wrap">
+          <canvas id="oscilloscope-canvas" width="520" height="300"></canvas>
+          <div class="scope-overlay mono">
+            <span id="scope-mode-tag">MODE: ECG [平静]</span>
+            <span class="scope-hint" id="scope-hint">悬停切档 / 点击锁定</span>
+          </div>
+        </div>
+
+        <!-- ECG 游戏化血条状态条（仅在 ECG 模式下显示，可点击切档） -->
+        <div class="ecg-hud" id="ecg-hud" title="点击切换心率档位（平静 / 熬夜 / 爆肝 / 破防）">
+          <div class="ecg-hud-top mono">
+            <span class="ecg-stage-pill" id="ecg-stage-pill">平静</span>
+            <span class="ecg-status-text" id="ecg-status-text">窦性心律正常，Prompt 一次通过中</span>
+            <span class="ecg-hp-num" id="ecg-hp-num">HP 96%</span>
+          </div>
+          <div class="ecg-hp-track">
+            <div class="ecg-hp-fill" id="ecg-hp-fill" style="width:96%"></div>
+          </div>
+        </div>
+
+        <div class="scope-controls">
+          <div class="mode-pills mono" role="group" aria-label="波形模式">
+            <button type="button" class="mode-btn is-active" data-mode="ecg">ECG</button>
+            <button type="button" class="mode-btn" data-mode="harmonic">SINE</button>
+            <button type="button" class="mode-btn" data-mode="lissajous">LISSAJOUS</button>
+            <button type="button" class="mode-btn" data-mode="pulse">SPECTRUM</button>
+          </div>
+          <div class="scope-meta mono">
+            <span id="scope-submeta">LEAD II  25mm/s</span>
+          </div>
+        </div>
+      </aside>
+    </section>
+
+    <!-- 板块 01：个人项目 -->
+    <section id="projects" class="section">
+      <div class="section-head">
+        <div>
+          <p class="section-kicker mono">01 // PROJECT</p>
+          <h2 class="section-title">个人项目</h2>
+        </div>
+
+        <div class="archive-toolbar">
+          <label class="search-box">
+            <span class="search-icon" aria-hidden="true">⌕</span>
+            <input
+              type="search"
+              id="project-search"
+              placeholder="搜项目、技术栈... (按 / 聚焦)"
+              autocomplete="off"
+            />
+          </label>
+
+          <div class="view-toggle mono" role="group" aria-label="切换视图">
+            <button type="button" class="view-btn is-active" data-view="grid" title="双栏卡片视图">GRID</button>
+            <button type="button" class="view-btn" data-view="list" title="单栏列表视图">LIST</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="filter-bar" id="category-filters" role="tablist" aria-label="项目分类"><!-- SSR:CATEGORIES --><button type="button" class="filter-pill is-active" data-cat="all"><span>全部</span><span class="filter-count">03</span></button><button type="button" class="filter-pill " data-cat="ai"><span>AI 实验</span><span class="filter-count">01</span></button><button type="button" class="filter-pill " data-cat="skill"><span>Agent Skill</span><span class="filter-count">01</span></button><button type="button" class="filter-pill " data-cat="tool"><span>小工具</span><span class="filter-count">01</span></button><!-- /SSR:CATEGORIES --></div>
+      <div class="projects-grid" id="projects-container"><!-- SSR:PROJECTS --><article class="project-card " data-project-id="PRJ-02" style="--card-accent:#00A86B" tabindex="0"><div class="card-content"><div><div class="card-top"><div class="card-id-group"><span class="card-id">PRJ-02</span><span class="date-chip">2026-12-20</span><span class="featured-star" title="精选项目">★</span></div><span class="status-pill" data-status="LIVE">LIVE</span></div><h3 class="card-title">llm-playground</h3><p class="card-tagline">中文大语言模型交互可视化学习实验室 — 9 大模块、34 个纯前端交互实验，浏览器直接调参上手玩。</p></div><div class="card-footer"><div class="stack-list"><span class="stack-tag">JavaScript</span><span class="stack-tag">Interactive Lab</span><span class="stack-tag">LLM</span></div><a class="card-direct-link" href="https://zyt0002.github.io/llm-playground/" target="_blank" rel="noopener noreferrer">直达 ↗</a></div></div><div class="card-media"><img src="assets/images/llm-playground-home.jpg" alt="llm-playground 预览图" loading="lazy" /><span class="media-badge">4 图</span></div></article>
+        <article class="project-card " data-project-id="PRJ-03" style="--card-accent:#2563EB" tabindex="0"><div class="card-content"><div><div class="card-top"><div class="card-id-group"><span class="card-id">PRJ-03</span><span class="date-chip">2026-12-19</span><span class="featured-star" title="精选项目">★</span></div><span class="status-pill" data-status="ACTIVE">ACTIVE</span></div><h3 class="card-title">automation-QD</h3><p class="card-tagline">把日常重复的手机操作交给电脑自动跑 — 连上安卓真机，支持自动切应用分身、离线识图防卡住，无线连接、边玩游戏挂机也不卡。</p></div><div class="card-footer"><div class="stack-list"><span class="stack-tag">Python</span><span class="stack-tag">uiautomator2</span><span class="stack-tag">RapidOCR</span></div><a class="card-arrow" href="https://github.com/zyt0002/automation-QD" target="_blank" rel="noopener noreferrer">↗</a></div></div><div class="card-media"><img src="assets/images/automation-qd-overview.jpg" alt="automation-QD 预览图" loading="lazy" /><span class="media-badge">4 图</span></div></article>
+        <article class="project-card " data-project-id="PRJ-01" style="--card-accent:#FF4D1A" tabindex="0"><div class="card-content"><div><div class="card-top"><div class="card-id-group"><span class="card-id">PRJ-01</span><span class="date-chip">2026-09-29</span><span class="featured-star" title="精选项目">★</span></div><span class="status-pill" data-status="ACTIVE">ACTIVE</span></div><h3 class="card-title">diagram-skill</h3><p class="card-tagline">16 套独立可运行的科研与数据分析绘图模板 / Agent Skill 库，复制替换数据即可出图。</p></div><div class="card-footer"><div class="stack-list"><span class="stack-tag">Python</span><span class="stack-tag">Matplotlib</span><span class="stack-tag">Agent Skill</span></div><a class="card-arrow" href="https://github.com/zyt0002/diagram-skill" target="_blank" rel="noopener noreferrer">↗</a></div></div><div class="card-media is-contain"><img src="assets/images/diagram-benchmark-heatmap.png" alt="diagram-skill 预览图" loading="lazy" /><span class="media-badge">4 图</span></div></article><!-- /SSR:PROJECTS --></div>
+
+      <div class="empty-state hidden" id="empty-state" aria-hidden="true"></div>
+    </section>
+
+    <!-- 板块 02：博客与文章（全宽时间线 · 左文右图） -->
+    <section id="blog" class="section section-divider">
+      <div class="section-head">
+        <div>
+          <p class="section-kicker mono">02 // BLOG & ARTICLES</p>
+          <h2 class="section-title">博客与文章</h2>
+        </div>
+        <span class="mono muted-tag" id="posts-count">04 POSTS</span>
+      </div>
+      <div class="post-list" id="posts-container"><!-- SSR:POSTS --><div class="timeline-row"><div class="timeline-date-col"><span class="timeline-dot" aria-hidden="true"></span><span class="timeline-md">12.20</span><span class="timeline-year">2026</span></div><article class="post-item " data-post-id="hello-world" tabindex="0"><div class="post-body"><div class="post-meta-row"><div class="post-tag-group"><span class="post-tag">随笔</span><span class="post-source">站内博客</span></div></div><h3 class="post-title">Hello World：终于有了自己的个人主页</h3><p class="post-summary">汇总散落在各处的博客、文章与 Vibe 项目，记录一下，也聊聊模型越来越强之后对 idea 和 taste 的一点感受。</p><span class="post-cta">阅读原文 →</span></div><div class="post-thumb"><img src="assets/images/post-hello-world.jpg" alt="Hello World：终于有了自己的个人主页" loading="lazy" /></div></article></div>
+        <div class="timeline-row"><div class="timeline-date-col"><span class="timeline-dot" aria-hidden="true"></span><span class="timeline-md">12.18</span><span class="timeline-year">2026</span></div><a class="post-item " href="https://mp.weixin.qq.com/s/elU5BetIllPJcmItAyhjtA" target="_blank" rel="noopener noreferrer"><div class="post-body"><div class="post-meta-row"><div class="post-tag-group"><span class="post-tag">Research Agent</span><span class="post-source">微信公众号</span></div></div><h3 class="post-title">把 AI 关进命令行做科研：深度拆解 Terminal-Bench 家族与科研 Agent 的真实边界</h3><p class="post-summary">深度拆解 Terminal-Bench 4.1 与 Terminal-Bench-Science 0.1 评测体系，结合真实终端考场架构，系统分析科研 Agent 在文献、仿真、代码验证与长程迭代中的真实能力边界与常见失误。</p><span class="post-cta">阅读原文 ↗</span></div><div class="post-thumb"><img src="assets/images/post-terminal-bench-cover.jpg" alt="把 AI 关进命令行做科研：深度拆解 Terminal-Bench 家族与科研 Agent 的真实边界" loading="lazy" /></div></a></div>
+        <div class="timeline-row"><div class="timeline-date-col"><span class="timeline-dot" aria-hidden="true"></span><span class="timeline-md">12.15</span><span class="timeline-year">2026</span></div><a class="post-item " href="https://mp.weixin.qq.com/s/x_PsFAXHj3dRMcv9EFZXFA" target="_blank" rel="noopener noreferrer"><div class="post-body"><div class="post-meta-row"><div class="post-tag-group"><span class="post-tag">LLM 量化</span><span class="post-source">微信公众号</span></div></div><h3 class="post-title">大模型量化入门：以千问为例</h3><p class="post-summary">从「同一个千问模型，为什么 IQ3_XXS / IQ4_XS / Q4_K_XL 体积差这么多」这一直观问题切入，讲清楚权重压缩、位宽取舍、MoE 架构特点与本地部署时的实用选型思路。</p><span class="post-cta">阅读原文 ↗</span></div><div class="post-thumb"><img src="assets/images/post-llm-quant-cover.jpg" alt="大模型量化入门：以千问为例" loading="lazy" /></div></a></div>
+        <div class="timeline-row"><div class="timeline-date-col"><span class="timeline-dot" aria-hidden="true"></span><span class="timeline-md">08.22</span><span class="timeline-year">2026</span></div><a class="post-item " href="https://zhuanlan.zhihu.com/p/2074575129707804200" target="_blank" rel="noopener noreferrer"><div class="post-body"><div class="post-meta-row"><div class="post-tag-group"><span class="post-tag">Agent</span><span class="post-source">知乎</span></div></div><h3 class="post-title">Agent Harness学习：01-从MiniAgent开始</h3><p class="post-summary">以极简可运行的 MiniAgent 为切入点，逐层拆解 ACP 协议层、Agent Loop 核心循环（历史瘦身 → 调 LLM → 执行工具）、Tools / Skill / MCP 工具层以及模型适配层的工程骨架。</p><span class="post-cta">阅读原文 ↗</span></div><div class="post-thumb"><img src="assets/images/post-agent-harness.jpg" alt="Agent Harness学习：01-从MiniAgent开始" loading="lazy" /></div></a></div><!-- /SSR:POSTS --></div>
+    </section>
+
+    <!-- 板块 03：底部迷你互动控制台 -->
+    <section id="terminal" class="section section-divider console-section">
+      <div class="panel-card terminal-card">
+        <div class="panel-head">
+          <div>
+            <p class="section-kicker mono">03 // MINI CONSOLE</p>
+            <h2 class="panel-title">互动小终端</h2>
+          </div>
+          <span class="mono muted-tag">TYPE "help"</span>
+        </div>
+
+        <div class="terminal-output mono" id="terminal-output" aria-live="polite">
+          <div class="term-line muted">Welcome to Caesar's space. 输入 <code>help</code> 看看指令。</div>
+        </div>
+
+        <form class="terminal-form mono" id="terminal-form">
+          <span class="term-prompt">guest@caesar:~$</span>
+          <input
+            type="text"
+            id="terminal-input"
+            placeholder="help / ls / blog / contact / theme"
+            autocomplete="off"
+            spellcheck="false"
+          />
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner mono">
+      <div class="footer-left">
+        <span id="footer-copy">© 2026 CAESAR</span>
+        <a
+          class="footer-stats-link"
+          href="https://cloud.umami.is/share/lWm9n85CsfTRxxIl"
+          target="_blank"
+          rel="noopener noreferrer"
+          title="访问统计看板"
+          aria-label="打开访问统计看板"
+        >
+          <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true">
+            <path d="M3 13V9.5M8 13V5M13 13V2.5" />
+          </svg>
+          <span>Stats</span>
+        </a>
+      </div>
+      <div class="footer-shortcuts">
+        <span><kbd>/</kbd> 搜索</span>
+        <span><kbd>T</kbd> 切换深浅色</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- 项目详情弹窗 -->
+  <div class="modal-backdrop hidden" id="detail-modal" role="dialog" aria-modal="true" aria-labelledby="detail-title">
+    <div class="modal-sheet detail-sheet">
+      <div class="modal-header">
+        <div class="mono modal-kicker" id="detail-id">PRJ-01</div>
+        <button type="button" class="icon-close" data-close="detail-modal" aria-label="关闭">✕</button>
+      </div>
+      <div class="modal-body" id="detail-body"></div>
+    </div>
+  </div>
+
+  <!-- 站内博客阅读弹窗 -->
+  <div class="modal-backdrop hidden" id="post-modal" role="dialog" aria-modal="true" aria-labelledby="post-modal-title">
+    <div class="modal-sheet post-sheet">
+      <div class="modal-header">
+        <div class="mono modal-kicker" id="post-modal-meta">BLOG</div>
+        <button type="button" class="icon-close" data-close="post-modal" aria-label="关闭">✕</button>
+      </div>
+      <article class="modal-body post-article" id="post-modal-body"></article>
+    </div>
+  </div>
+
+  <!-- 微信公众号二维码弹窗 -->
+  <div class="modal-backdrop hidden" id="qr-modal" role="dialog" aria-modal="true" aria-labelledby="qr-modal-title">
+    <div class="modal-sheet qr-sheet">
+      <div class="modal-header">
+        <div class="mono modal-kicker">WECHAT OFFICIAL ACCOUNT</div>
+        <button type="button" class="icon-close" data-close="qr-modal" aria-label="关闭">✕</button>
+      </div>
+      <div class="modal-body qr-body">
+        <div class="qr-card-frame">
+          <img id="qr-modal-img" src="assets/images/wechat-qr.png" alt="微信公众号二维码" />
+        </div>
+        <h3 id="qr-modal-title" class="qr-title">头大网络</h3>
+        <p id="qr-modal-desc" class="qr-desc">微信扫一扫，关注我的公众号</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- 全屏高清大图灯箱 (Image Lightbox) -->
+  <div class="lightbox-backdrop hidden" id="image-lightbox" role="dialog" aria-modal="true" aria-label="高清大图预览">
+    <button type="button" class="lightbox-close" id="lightbox-close" aria-label="关闭大图">✕</button>
+    <button type="button" class="lightbox-nav lightbox-prev hidden" id="lightbox-prev" aria-label="上一张">‹</button>
+    <figure class="lightbox-stage">
+      <img id="lightbox-img" src="" alt="高清预览图" />
+      <figcaption class="lightbox-caption mono" id="lightbox-caption"></figcaption>
+    </figure>
+    <button type="button" class="lightbox-nav lightbox-next hidden" id="lightbox-next" aria-label="下一张">›</button>
+  </div>
+
+  <div class="toast mono" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="data/content.js?v=20261221f"></script>
+  <script src="js/oscilloscope.js?v=20261221f"></script>
+  <script src="js/app.js?v=20261221f"></script>
+</body>
+</html>
