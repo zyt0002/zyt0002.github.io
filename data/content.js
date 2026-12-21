@@ -23,7 +23,7 @@ window.SITE_DATA = {
     ],
     email: "lori8@vip.qq.com",
     metrics: [
-      { label: "FOCUS", value: "LLM & Agent" },
+      { label: "FOCUS", value: "LLM & Agent Evaluation" },
       { label: "STACK", value: "Python & AI Tools" },
       { label: "MODE", value: "Build & Share" }
     ],
