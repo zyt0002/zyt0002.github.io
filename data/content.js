@@ -36,9 +36,19 @@ window.SITE_DATA = {
         id: "wechat",
         shortLabel: "公众号",
         label: "微信公众号：头大网络",
-        qrImage: "assets/images/wechat-qr.png",
+        qrKicker: "WECHAT OFFICIAL ACCOUNT",
+        qrImage: "assets/images/wechat-qr.jpg",
         qrTitle: "头大网络",
         qrDesc: "微信扫一扫，关注我的公众号"
+      },
+      {
+        id: "channels",
+        shortLabel: "视频号",
+        label: "微信视频号：头大网络",
+        qrKicker: "WECHAT CHANNELS",
+        qrImage: "assets/images/wechat-channels-qr.jpg",
+        qrTitle: "头大网络",
+        qrDesc: "微信扫一扫，关注我的视频号"
       },
       {
         id: "zhihu",

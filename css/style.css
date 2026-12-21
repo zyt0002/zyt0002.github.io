@@ -501,12 +501,13 @@ kbd {
 .link-chip,
 .social-icon-btn {
   flex: 1 1 auto;
+  min-width: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 6px;
+  gap: 5px;
   height: 40px;
-  padding: 0 11px;
+  padding: 0 10px;
   border-radius: var(--radius-sm);
   border: 1px solid var(--border);
   background: var(--bg-elevated);
@@ -553,6 +554,11 @@ kbd {
 .social-icon-btn[data-social="wechat"]:hover {
   border-color: #07c160;
   color: #07c160;
+}
+
+.social-icon-btn[data-social="channels"]:hover {
+  border-color: #fa9d3b;
+  color: #fa9d3b;
 }
 
 .social-icon-btn[data-social="zhihu"]:hover {
@@ -2235,12 +2241,20 @@ kbd {
     padding: 32px 0;
   }
 
-  /* 手机端按钮 2×2 对称网格：上排 GitHub/Email，下排 公众号/知乎 */
+  /* 手机端按钮 6 列网格：上排 2 个主按钮平分，下排 3 个社交按钮三等分 */
   .hero-actions {
     display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(6, minmax(0, 1fr));
     gap: 8px;
     margin-bottom: 12px;
+  }
+
+  .hero-actions .link-chip {
+    grid-column: span 3;
+  }
+
+  .hero-actions .social-icon-btn {
+    grid-column: span 2;
   }
 
   .spec-strip {
