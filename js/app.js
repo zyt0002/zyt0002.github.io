@@ -709,6 +709,29 @@
       .map((post) => {
         const isExternal = Boolean(post.url);
         const hasThumb = Boolean(post.cover);
+        const hasLinks = Boolean(post.links?.length);
+        const primaryUrl = post.url || (hasLinks ? post.links[0].url : "");
+        const readingLinks = hasLinks
+          ? `<div class="post-reading-links" aria-label="选择阅读平台">${post.links
+              .map((link) => {
+                let host = "";
+                try {
+                  host = new URL(link.url).hostname;
+                } catch {
+                  // ignore
+                }
+                const platform =
+                  host === "mp.weixin.qq.com"
+                    ? "wechat"
+                    : host === "zhuanlan.zhihu.com" || host === "www.zhihu.com"
+                      ? "zhihu"
+                      : "";
+                const clsName = platform ? ` is-${platform}` : "";
+                const iconSvg = platform && SOCIAL_SVGS[platform] ? SOCIAL_SVGS[platform] : "";
+                return `<a class="post-platform-link${clsName}" href="${escapeHtml(link.url)}" target="_blank" rel="noopener noreferrer">${iconSvg}<span>${escapeHtml(link.label)}</span><span class="post-platform-arrow" aria-hidden="true">↗</span></a>`;
+              })
+              .join("")}</div>`
+          : "";
         const sourceLabel = post.source || (isExternal ? "外链阅读" : "站内阅读");
         const parts = splitDateParts(post.date);
 
@@ -718,23 +741,30 @@
             </div>`
           : "";
 
+        const titleHtml =
+          hasLinks && primaryUrl
+            ? `<h3 class="post-title"><a class="post-title-link" href="${escapeHtml(primaryUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(post.title)}</a></h3>`
+            : `<h3 class="post-title">${escapeHtml(post.title)}</h3>`;
+
         const inner = `
           <div class="post-body">
             <div class="post-meta-row">
               <div class="post-tag-group">
                 <span class="post-tag">${escapeHtml(post.tag || "博客")}</span>
-                <span class="post-source">${escapeHtml(sourceLabel)}</span>
+                ${hasLinks ? "" : `<span class="post-source">${escapeHtml(sourceLabel)}</span>`}
               </div>
             </div>
-            <h3 class="post-title">${escapeHtml(post.title)}</h3>
+            ${titleHtml}
             ${post.summary ? `<p class="post-summary">${escapeHtml(post.summary)}</p>` : ""}
-            <span class="post-cta">阅读原文 ${isExternal ? "↗" : "→"}</span>
+            ${hasLinks ? readingLinks : `<span class="post-cta">阅读原文 ${isExternal ? "↗" : "→"}</span>`}
           </div>
           ${thumbHtml}
         `;
 
         const cls = `post-item ${hasThumb ? "" : "no-thumb"}`;
-        const cardHtml = isExternal
+        const cardHtml = hasLinks
+          ? `<article class="${cls} post-multi-platform">${inner}</article>`
+          : isExternal
           ? `<a class="${cls}" href="${escapeHtml(post.url)}" target="_blank" rel="noopener noreferrer">${inner}</a>`
           : `<article class="${cls}" data-post-id="${escapeHtml(post.id)}" tabindex="0">${inner}</article>`;
 
@@ -749,7 +779,7 @@
       })
       .join("");
 
-    els.postsContainer.querySelectorAll("article.post-item").forEach((el) => {
+    els.postsContainer.querySelectorAll("article.post-item[data-post-id]").forEach((el) => {
       const open = () => openPostModal(el.dataset.postId, true);
       el.addEventListener("click", open);
       el.addEventListener("keydown", (e) => {

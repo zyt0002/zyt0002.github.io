@@ -11,3 +11,5 @@
 - `js/oscilloscope.js` — ECG 心电监护（4 档心率 + 血条）与波形示波器
 - `js/app.js` — 筛选、画廊弹窗、`#project/<slug>` / `#post/<id>` 深链与迷你终端
 - `.nojekyll` / `robots.txt` / `sitemap.xml` — GitHub Pages 纯静态与 SEO 配置
+
+文章同步发布到多个平台时，在 `data/content.js` 对应文章中填写 `links: [{ label: "公众号", url: "..." }, { label: "知乎", url: "..." }]`，即可展示并列阅读入口；`url` 保留为默认阅读地址（点击标题/封面默认跳转）。修改后运行 `node scripts/prerender.js`。

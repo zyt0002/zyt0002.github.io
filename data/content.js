@@ -162,6 +162,20 @@ window.SITE_DATA = {
   // 4. 博客时间线（按发布日期倒序：填 url 外跳，填 content 站内 Markdown 弹窗阅读）
   posts: [
     {
+      id: "anthropic-agent-evals",
+      date: "2026-12-22",
+      title: "Anthropic 工程实践：如何从零构建可靠的智能体评测体系？",
+      tag: "Agent Evaluation",
+      source: "公众号 · 知乎",
+      summary: "如何从零构建一套可靠的 AI 智能体评测体系？本文深度解读 Anthropic 的工程实践，结合办公自动化案例，系统拆解评测架构、评分机制、可靠性指标、四类智能体评测方案及工程落地路线，并探讨一个容易被忽视的问题：评测智能体的尺子，本身是否可靠？",
+      cover: "assets/images/post-anthropic-agent-evals.jpg",
+      url: "https://mp.weixin.qq.com/s/w1UiGUHDiQ58Y5pG7NreYA",
+      links: [
+        { label: "公众号", url: "https://mp.weixin.qq.com/s/w1UiGUHDiQ58Y5pG7NreYA" },
+        { label: "知乎", url: "https://zhuanlan.zhihu.com/p/2118611826543947843" }
+      ]
+    },
+    {
       id: "hello-world",
       date: "2026-12-20",
       title: "Hello World：终于有了自己的个人主页",
@@ -187,11 +201,15 @@ window.SITE_DATA = {
       date: "2026-12-18",
       title: "把 AI 关进命令行做科研：深度拆解 Terminal-Bench 家族与科研 Agent 的真实边界",
       tag: "Research Agent",
-      source: "微信公众号",
+      source: "公众号 · 知乎",
       summary:
         "深度拆解 Terminal-Bench 4.1 与 Terminal-Bench-Science 0.1 评测体系，结合真实终端考场架构，系统分析科研 Agent 在文献、仿真、代码验证与长程迭代中的真实能力边界与常见失误。",
       cover: "assets/images/post-terminal-bench-cover.jpg",
-      url: "https://mp.weixin.qq.com/s/elU5BetIllPJcmItAyhjtA"
+      url: "https://mp.weixin.qq.com/s/elU5BetIllPJcmItAyhjtA",
+      links: [
+        { label: "公众号", url: "https://mp.weixin.qq.com/s/elU5BetIllPJcmItAyhjtA" },
+        { label: "知乎", url: "https://zhuanlan.zhihu.com/p/2118753189919052430" }
+      ]
     },
     {
       id: "llm-quantization-qwen",
