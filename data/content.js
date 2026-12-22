@@ -216,11 +216,15 @@ window.SITE_DATA = {
       date: "2026-12-15",
       title: "大模型量化入门：以千问为例",
       tag: "LLM 量化",
-      source: "微信公众号",
+      source: "公众号 · 知乎",
       summary:
         "从「同一个千问模型，为什么 IQ3_XXS / IQ4_XS / Q4_K_XL 体积差这么多」这一直观问题切入，讲清楚权重压缩、位宽取舍、MoE 架构特点与本地部署时的实用选型思路。",
       cover: "assets/images/post-llm-quant-cover.jpg",
-      url: "https://mp.weixin.qq.com/s/x_PsFAXHj3dRMcv9EFZXFA"
+      url: "https://mp.weixin.qq.com/s/x_PsFAXHj3dRMcv9EFZXFA",
+      links: [
+        { label: "公众号", url: "https://mp.weixin.qq.com/s/x_PsFAXHj3dRMcv9EFZXFA" },
+        { label: "知乎", url: "https://zhuanlan.zhihu.com/p/2116302953204270651" }
+      ]
     },
     {
       id: "agent-harness-01",
