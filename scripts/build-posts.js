@@ -122,7 +122,7 @@ function timestamp(value) {
 function parsePost(source) {
   const match = source.replace(/^\uFEFF/, "").replace(/\r\n/g, "\n").match(/^---\n([\s\S]*?)\n---\n([\s\S]+)$/);
   if (!match) throw new Error("缺少 YAML 元数据或正文");
-  const { title, date, updated, slug, tags = [], projects = [], summary, cover, links = [] } = YAML.parse(match[1]);
+  const { title, date, updated, slug, featured = false, tags = [], projects = [], summary, cover, links = [] } = YAML.parse(match[1]);
   if (typeof title !== "string" || !title.trim() || typeof slug !== "string" ||
       !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) throw new Error("请检查 title 和 slug");
   const published = timestamp(date);
@@ -142,7 +142,8 @@ function parsePost(source) {
   const resolvedCover = cover ? asset(cover).url : body.firstImage;
   return {
     ...body, title, date: published.day, published, modified,
-    id: slug, url: `/posts/${slug}/`, local: true, tags: [...new Set(tags)], projects: [...new Set(projects)],
+    id: slug, url: `/posts/${slug}/`, local: true, featured: Boolean(featured),
+    tags: [...new Set(tags)], projects: [...new Set(projects)],
     hasCover: Boolean(cover),
     links, summary: summary || body.summary || title, cover: resolvedCover,
     cardCover: thumbAsset(resolvedCover)

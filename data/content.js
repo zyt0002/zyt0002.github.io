@@ -164,6 +164,7 @@ window.SITE_DATA = {
     {
       id: "anthropic-agent-evals",
       date: "2026-12-22",
+      featured: true,
       title: "Anthropic 工程实践：如何从零构建可靠的智能体评测体系？",
       tag: "Agent Evaluation",
       source: "公众号 · 知乎",

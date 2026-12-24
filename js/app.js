@@ -24,7 +24,9 @@
     mobileNav: document.getElementById("mobile-nav"),
     statusText: document.getElementById("status-text"),
     profileLocation: document.getElementById("profile-location"),
+    heroAvatarWrap: document.getElementById("hero-avatar-wrap"),
     heroAvatar: document.getElementById("hero-avatar"),
+    scopePanel: document.getElementById("scope-panel"),
     heroHeadline: document.getElementById("hero-headline"),
     heroBio: document.getElementById("hero-bio"),
     heroLinks: document.getElementById("hero-links"),
@@ -796,6 +798,31 @@
 
   function bindEvents() {
     els.themeToggle?.addEventListener("click", toggleTheme);
+
+    // 移动端默认隐藏示波器，点击头像切换彩蛋展开；桌面端点击头像切一次心率档位彩蛋。
+    const mobileScopeMq = window.matchMedia("(max-width: 920px)");
+    function syncAvatarAria() {
+      if (!els.heroAvatarWrap || !els.scopePanel) return;
+      const expanded = mobileScopeMq.matches ? els.scopePanel.classList.contains("is-mobile-open") : true;
+      els.heroAvatarWrap.setAttribute("aria-expanded", String(expanded));
+    }
+    syncAvatarAria();
+    mobileScopeMq.addEventListener?.("change", () => {
+      syncAvatarAria();
+      window.dispatchEvent(new CustomEvent("caesar:scope-toggle"));
+    });
+
+    els.heroAvatarWrap?.addEventListener("click", () => {
+      if (!els.scopePanel) return;
+      if (mobileScopeMq.matches) {
+        const opened = els.scopePanel.classList.toggle("is-mobile-open");
+        syncAvatarAria();
+        window.dispatchEvent(new CustomEvent("caesar:scope-toggle"));
+        showToast(opened ? "发现彩蛋：互动示波器已展开" : "已收起示波器");
+      } else {
+        window.dispatchEvent(new CustomEvent("caesar:scope-pulse"));
+      }
+    });
 
     els.menuToggle?.addEventListener("click", (e) => {
       e.stopPropagation();

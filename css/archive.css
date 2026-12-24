@@ -1,5 +1,5 @@
 main { width: min(936px, 100% - 48px); padding-top: 48px; }
-.archive-title, .filters, .year header, .legend, .scale, .entry-tags {
+.archive-title, .filters, .year header, .legend, .scale, .entry-tags, .entry-foot {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
@@ -51,22 +51,76 @@ main { width: min(936px, 100% - 48px); padding-top: 48px; }
 .half a:hover, .half a:focus-visible { outline: 2px solid var(--ink); outline-offset: 1px; }
 .month { margin-top: 30px; }
 .month h3 { margin: 0; font-size: 17px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
-.month ul { padding: 0; margin: 0; }
+.month ul { padding: 0; margin: 0; list-style: none; }
 .entry:not([hidden]) {
   display: grid;
-  grid-template-columns: 54px 1fr auto;
-  align-items: baseline;
+  grid-template-columns: 54px minmax(0, 1fr);
+  align-items: start;
   gap: 8px 20px;
-  padding: 18px 0;
+  padding: 20px 0;
   border-bottom: 1px solid var(--border);
   scroll-margin-top: 90px;
 }
+.entry.has-thumb:not([hidden]) {
+  grid-template-columns: 54px minmax(0, 1fr) 156px;
+}
 .entry:target { background: var(--accent-soft); }
-.entry time { font-size: 14px; color: var(--ink-2); }
-.entry-title { font-weight: 600; overflow-wrap: anywhere; }
-.entry-tags { grid-column: 2; font-size: 12px; gap: 6px; }
+.entry time { font-size: 14px; color: var(--ink-2); padding-top: 3px; }
+.entry-main { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.entry-title { font-size: 16px; line-height: 1.45; font-weight: 700; overflow-wrap: anywhere; }
+.entry-summary {
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.62;
+  color: var(--ink-2);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.entry-foot { gap: 8px 14px; margin-top: 2px; }
+.entry-tags { font-size: 12px; gap: 6px; }
 .entry-tags .post-tag { color: var(--link); }
-.entry-source { font-size: 13px; }
+.entry-source { font-size: 12.5px; color: var(--ink-3); }
+.entry-source a { color: var(--ink-2); }
+html[data-theme="light"] .entry-summary,
+html:not([data-theme="dark"]) .entry-summary {
+  color: #343840;
+}
+html[data-theme="light"] .entry time,
+html:not([data-theme="dark"]) .entry time {
+  color: #3a3e47;
+  font-weight: 500;
+}
+html[data-theme="light"] .entry-source,
+html:not([data-theme="dark"]) .entry-source {
+  color: #545963;
+}
+html[data-theme="light"] .entry-source a:not(:hover),
+html:not([data-theme="dark"]) .entry-source a:not(:hover) {
+  color: #2c3038;
+  font-weight: 500;
+}
+.entry-thumb {
+  display: block;
+  width: 156px;
+  aspect-ratio: 16 / 9;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: var(--bg-panel);
+  align-self: center;
+}
+.entry-thumb picture { display: contents; }
+.entry-thumb img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.25s ease;
+}
+.entry:hover .entry-thumb img { transform: scale(1.04); }
+.entry:hover .entry-thumb { border-color: var(--border-strong); }
 @media (max-width: 740px) {
   main { width: calc(100% - 36px); padding: 26px 0; }
   .filters { gap: 6px; margin: 18px 0 24px; }
@@ -77,10 +131,29 @@ main { width: min(936px, 100% - 48px); padding-top: 48px; }
   .scale { width: 100%; }
   .half { gap: 2px; }
   .half span { font-size: 11px; }
-  .entry:not([hidden]) { grid-template-columns: 44px 1fr; gap: 6px 10px; }
+  .entry:not([hidden]) { grid-template-columns: 44px minmax(0, 1fr); gap: 6px 10px; padding: 16px 0; }
+  .entry.has-thumb:not([hidden]) { grid-template-columns: 44px minmax(0, 1fr) 92px; }
   .entry-title { font-size: 15px; }
+  .entry-summary { font-size: 12.5px; -webkit-line-clamp: 2; }
   .entry time { font-size: 12px; }
-  .entry-source { grid-column: 2; font-size: 12px; }
+  .entry-source { font-size: 12px; }
+  .entry-thumb { width: 92px; border-radius: 6px; align-self: start; margin-top: 2px; }
   .year header { gap: 10px; }
   .totals { font-size: 13px; }
+}
+@media (max-width: 700px) {
+  #theme-label {
+    display: inline;
+    font-size: 0.68rem;
+    letter-spacing: 0.04em;
+  }
+  .theme-switch {
+    padding-inline: 8px;
+    gap: 6px;
+  }
+}
+@media (max-width: 360px) {
+  #theme-label {
+    display: none;
+  }
 }

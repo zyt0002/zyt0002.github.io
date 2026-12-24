@@ -107,10 +107,10 @@ test("二级与下级标题分别生成锚点，文章列出指定项目和仓�
 });
 
 test("归档按年、月聚合，外链保留多平台入口且不计站内字数", () => {
-  const local = parsePost(article("正文", 'tags: ["C++", 随笔]'));
+  const local = parsePost(article("正文", 'tags: ["C++", 随笔]\ncover: /assets/images/post-hello-world.jpg'));
   const external = {
     id: "ext", date: "2026-11-01", title: "外部文章", tag: "C++",
-    summary: "外部摘要", units: 500, links: [
+    summary: "外部摘要", cover: "assets/images/post-anthropic-agent-evals.jpg", units: 500, links: [
       { label: "知乎", url: "https://example.org/a" },
       { label: "公众号", url: "https://example.org/b" }
     ]
@@ -119,10 +119,12 @@ test("归档按年、月聚合，外链保留多平台入口且不计站内字�
   assert.match(years, /2 篇 · 站内 2 字/);
   assert.match(years, /1 篇 · 站内 0 字/);
   assert.equal(years.match(/class="month"/g).length, 3);
-  assert.match(years, /https:\/\/example.org\/b/);
+  assert.match(years, /https:\/\/example\.org\/b/);
   assert.match(filters, /tag=C%2B%2B/);
   assert.match(filters, /C\+\+ <span class="mono">3/);
-  assert.doesNotMatch(years, /外部摘要/);
+  assert.match(years, /class="entry-summary">外部摘要/);
+  assert.match(years, /class="entry-thumb"/);
+  assert.match(years, /assets\/thumbs\/assets\/images\/post-hello-world\.webp/);
 });
 
 test("assets/thumbs 缩略图仅用于文章预览映射，文章页保持原图", () => {
