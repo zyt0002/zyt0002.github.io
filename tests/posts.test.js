@@ -2,7 +2,10 @@ const test = require("node:test");
 const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const path = require("node:path");
-const { parsePost, renderPage } = require("../scripts/build-posts");
+const os = require("node:os");
+const sharp = require("sharp");
+const { parsePost, renderPage, thumbAsset } = require("../scripts/build-posts");
+const { generateCardThumbs } = require("../scripts/optimize-images");
 const { renderArchive } = require("../scripts/archive");
 const template = fs.readFileSync(path.join(__dirname, "../templates/article.html"), "utf8");
 
@@ -120,4 +123,49 @@ test("归档按年、月聚合，外链保留多平台入口且不计站内字�
   assert.match(filters, /tag=C%2B%2B/);
   assert.match(filters, /C\+\+ <span class="mono">3/);
   assert.doesNotMatch(years, /外部摘要/);
+});
+
+test("assets/thumbs 缩略图存在时自动生成 picture source", () => {
+  assert.equal(
+    thumbAsset("/content/posts/looking-back/cover.png"),
+    "/assets/thumbs/content/posts/looking-back/cover.webp"
+  );
+  assert.equal(
+    thumbAsset("assets/images/post-hello-world.jpg"),
+    "assets/thumbs/assets/images/post-hello-world.webp"
+  );
+  assert.equal(thumbAsset("/assets/images/avatar.jpg"), null);
+  const post = parsePost(article("正文", "cover: /assets/images/post-hello-world.jpg"));
+  assert.equal(post.cardCover, "/assets/thumbs/assets/images/post-hello-world.webp");
+  const prev = parsePost(article("前文", "cover: /assets/images/post-hello-world.jpg").replace("sample", "previous"));
+  const page = renderPage(template, post, "", prev);
+  assert.match(page, /<picture><source srcset="\/assets\/thumbs\/assets\/images\/post-hello-world\.webp" type="image\/webp">/);
+});
+
+test("增量缩略图脚本仅向 assets/thumbs 生成小图并支持跳过与清理，保留原图不变", async () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "caesar-img-"));
+  try {
+    const imgDir = path.join(tmp, "assets", "images");
+    fs.mkdirSync(imgDir, { recursive: true });
+    const srcPng = path.join(imgDir, "hero.png");
+    await sharp({
+      create: { width: 1200, height: 675, channels: 3, background: { r: 40, g: 80, b: 120 } }
+    }).png().toFile(srcPng);
+
+    const first = await generateCardThumbs(["assets/images/hero.png"], { root: tmp });
+    assert.equal(first.generated, 1);
+    assert.equal(first.skipped, 0);
+    assert.equal(fs.existsSync(srcPng), true);
+    assert.equal(thumbAsset("assets/images/hero.png", { root: tmp }), "assets/thumbs/assets/images/hero.webp");
+
+    const second = await generateCardThumbs(["assets/images/hero.png"], { root: tmp });
+    assert.equal(second.generated, 0);
+    assert.equal(second.skipped, 1);
+
+    const pruned = await generateCardThumbs([], { root: tmp });
+    assert.equal(pruned.removed, 1);
+    assert.equal(thumbAsset("assets/images/hero.png", { root: tmp }), null);
+  } finally {
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
 });

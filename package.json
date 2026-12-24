@@ -22,5 +22,8 @@
     "@vscode/markdown-it-katex": {
       "katex": "$katex"
     }
+  },
+  "devDependencies": {
+    "sharp": "^0.35.6"
   }
 }

@@ -116,7 +116,7 @@
     }
     if (state.mode === "ecg") {
       if (modeTagEl) modeTagEl.textContent = `MODE: ECG [${stage.name}]`;
-      if (hintEl) hintEl.textContent = "悬停切档 / 点击锁定";
+      if (hintEl) hintEl.textContent = reducedMotionQuery.matches ? "静态模式 / 点击切档" : "悬停切档 / 点击锁定";
       if (submetaEl) submetaEl.textContent = "LEAD II  25mm/s";
       if (ecgStagePillEl) {
         ecgStagePillEl.textContent = stage.name;
@@ -152,6 +152,7 @@
       state.ecgStageIdx = clamped;
       state.energy = 0.6;
       syncEcgHud();
+      if (!rafId) renderFrame();
     }
   }
 
@@ -394,10 +395,43 @@
     }
   }
 
-  function loop() {
+  const reducedMotionQuery = window.matchMedia
+    ? window.matchMedia("(prefers-reduced-motion: reduce)")
+    : { matches: false };
+
+  let rafId = 0;
+  let inView = true;
+
+  function shouldAnimate() {
+    return !reducedMotionQuery.matches && !document.hidden && inView;
+  }
+
+  function renderFrame() {
     const rect = canvas.getBoundingClientRect();
     const w = rect.width;
     const h = rect.height;
+    if (w <= 0 || h <= 0) return;
+
+    const palette = getPalette();
+    drawGrid(w, h, palette);
+    if (state.mode === "ecg") drawEcg(w, h);
+    else if (state.mode === "harmonic") drawHarmonic(w, h, palette);
+    else if (state.mode === "lissajous") drawLissajous(w, h, palette);
+    else drawPulse(w, h, palette);
+  }
+
+  function stopLoop() {
+    if (rafId) {
+      cancelAnimationFrame(rafId);
+      rafId = 0;
+    }
+  }
+
+  function loop() {
+    if (!shouldAnimate()) {
+      rafId = 0;
+      return;
+    }
 
     state.t += 0.022;
     state.ecgScroll += 0.016;
@@ -405,16 +439,17 @@
     state.mouseY += (state.targetY - state.mouseY) * 0.08;
     state.energy *= 0.94;
 
-    if (w > 0 && h > 0) {
-      const palette = getPalette();
-      drawGrid(w, h, palette);
-      if (state.mode === "ecg") drawEcg(w, h);
-      else if (state.mode === "harmonic") drawHarmonic(w, h, palette);
-      else if (state.mode === "lissajous") drawLissajous(w, h, palette);
-      else drawPulse(w, h, palette);
-    }
+    renderFrame();
+    rafId = requestAnimationFrame(loop);
+  }
 
-    requestAnimationFrame(loop);
+  function syncAnimation() {
+    if (shouldAnimate()) {
+      if (!rafId) rafId = requestAnimationFrame(loop);
+    } else {
+      stopLoop();
+      renderFrame();
+    }
   }
 
   // 鼠标在示波器上左右悬停滑动：在未点击锁定时直接按横向位置切换「平静 / 熬夜 / 爆肝 / 破防」
@@ -445,6 +480,7 @@
   function cycleEcgStage() {
     if (state.mode !== "ecg") {
       state.energy = 1;
+      if (!rafId) renderFrame();
       return;
     }
     const nextIdx = (state.ecgStageIdx + 1) % ECG_STAGES.length;
@@ -461,11 +497,41 @@
       state.energy = 0.8;
       modeButtons.forEach((b) => b.classList.toggle("is-active", b === btn));
       syncEcgHud();
+      if (!rafId) renderFrame();
     });
   });
 
-  window.addEventListener("resize", resizeCanvas);
+  if (typeof reducedMotionQuery.addEventListener === "function") {
+    reducedMotionQuery.addEventListener("change", () => {
+      syncEcgHud();
+      syncAnimation();
+    });
+  }
+
+  document.addEventListener("visibilitychange", syncAnimation);
+
+  if (typeof IntersectionObserver === "function") {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        inView = entries.some((entry) => entry.isIntersecting);
+        syncAnimation();
+      },
+      { threshold: 0.05 }
+    );
+    observer.observe(canvas);
+  }
+
+  if (typeof MutationObserver === "function") {
+    new MutationObserver(() => {
+      if (!rafId) renderFrame();
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+  }
+
+  window.addEventListener("resize", () => {
+    resizeCanvas();
+    if (!rafId) renderFrame();
+  });
   resizeCanvas();
   syncEcgHud();
-  requestAnimationFrame(loop);
+  syncAnimation();
 })();

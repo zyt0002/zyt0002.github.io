@@ -1,6 +1,7 @@
-// npm run build：先构建文章，再把完整时间线和主页内容写入 index.html。
-const { buildPosts } = require("./build-posts");
+// npm run build：先增量生成卡片缩略图，再构建文章、归档并预渲染 index.html。
+const { buildPosts, parsePost, thumbAsset } = require("./build-posts");
 const { buildArchive, tagsFor, tagLink } = require("./archive");
+const { generateCardThumbs } = require("./optimize-images");
 const fs = require("fs");
 const path = require("path");
 const vm = require("vm");
@@ -104,102 +105,135 @@ const categoriesHtml = cats
   })
   .join("");
 
-// 6. Projects
-const projectsHtml = projects
-  .map((item) => {
-    const stackHtml = (item.stack || [])
-      .slice(0, 3)
-      .map((s) => `<span class="stack-tag">${escapeHtml(s)}</span>`)
-      .join("");
-    const featuredBadge = item.featured ? `<span class="featured-star" title="精选项目">★</span>` : "";
-    const dateText = item.date || item.year || "";
-    const hasMedia = Boolean(item.cover);
-    const mediaCls = item.coverFit === "contain" ? "card-media is-contain" : "card-media";
-    const galleryBadge =
-      item.gallery && item.gallery.length > 1
-        ? `<span class="media-badge">${item.gallery.length} 图</span>`
-        : item.status === "LIVE"
-          ? `<span class="media-badge">LIVE</span>`
-          : "";
-    const mediaHtml = hasMedia
-      ? `<div class="${mediaCls}"><img src="${escapeHtml(item.cover)}" alt="${escapeHtml(item.title)} 预览图" loading="lazy" />${galleryBadge}</div>`
-      : "";
-    const directAction =
-      item.demoUrl && item.status === "LIVE"
-        ? `<a class="card-direct-link" href="${escapeHtml(item.demoUrl)}" target="_blank" rel="noopener noreferrer">直达 ↗</a>`
-        : item.repoUrl
-          ? `<a class="card-arrow" href="${escapeHtml(item.repoUrl)}" target="_blank" rel="noopener noreferrer">↗</a>`
-          : `<span class="card-arrow">↗</span>`;
-
-    return `<article class="project-card ${hasMedia ? "" : "no-media"}" data-project-id="${escapeHtml(item.id)}" style="--card-accent:${escapeHtml(item.accent || "#FF4D1A")}" tabindex="0"><div class="card-content"><div><div class="card-top"><div class="card-id-group"><span class="card-id">${escapeHtml(item.id)}</span>${dateText ? `<span class="date-chip">${escapeHtml(dateText)}</span>` : ""}${featuredBadge}</div><span class="status-pill" data-status="${escapeHtml(item.status || "ACTIVE")}">${escapeHtml(item.status || "ACTIVE")}</span></div><h3 class="card-title">${escapeHtml(item.title)}</h3><p class="card-tagline">${escapeHtml(item.tagline)}</p></div><div class="card-footer"><div class="stack-list">${stackHtml}</div>${directAction}</div></div>${mediaHtml}</article>`;
-  })
-  .join("\n        ");
-
-// 7. Posts
-let html = fs.readFileSync(INDEX_PATH, "utf8");
-const external = data.posts || [];
-const posts = [...buildPosts(html, external, projects), ...external].sort((a, b) => dateKey(b).localeCompare(dateKey(a)));
-buildArchive(posts, html);
-const postsHtml = posts
-  .map((post) => {
-    const isExternal = !post.local;
-    const hasThumb = Boolean(post.cover);
-    const hasLinks = Boolean(post.links?.length);
-    const primaryUrl = post.url || (hasLinks ? post.links[0].url : "");
-    const readingLinks = hasLinks
-      ? `<div class="post-reading-links" aria-label="选择阅读平台">${post.links
-          .map((link) => {
-            let host = "";
-            try {
-              host = new URL(link.url).hostname;
-            } catch {
-              // ignore
-            }
-            const platform =
-              host === "mp.weixin.qq.com"
-                ? "wechat"
-                : host === "zhuanlan.zhihu.com" || host === "www.zhihu.com"
-                  ? "zhihu"
-                  : "";
-            const clsName = platform ? ` is-${platform}` : "";
-            const iconSvg = platform && SOCIAL_SVGS[platform] ? SOCIAL_SVGS[platform] : "";
-            return `<a class="post-platform-link${clsName}" href="${escapeHtml(link.url)}" target="_blank" rel="noopener noreferrer">${iconSvg}<span>${escapeHtml(link.label)}</span><span class="post-platform-arrow" aria-hidden="true">↗</span></a>`;
-          })
-          .join("")}</div>`
-      : "";
-    const sourceLabel = post.source || (isExternal ? "外链阅读" : "站内阅读");
-    const parts = splitDateParts(post.date);
-    const thumbHtml = hasThumb
-      ? `<div class="post-thumb"><img src="${escapeHtml(post.cover)}" alt="${escapeHtml(post.title)}" loading="lazy" /></div>`
-      : "";
-
-    const target = isExternal ? ' target="_blank" rel="noopener noreferrer"' : "";
-    const titleHtml = `<h3 class="post-title"><a class="post-title-link" href="${escapeHtml(primaryUrl)}"${target}>${escapeHtml(post.title)}</a></h3>`;
-    const source = hasLinks && isExternal ? "" : `<span class="post-source">${escapeHtml(sourceLabel)}</span>`;
-    const summary = post.summary ? `<p class="post-summary">${escapeHtml(post.summary)}</p>` : "";
-    const action = readingLinks || `<span class="post-cta">阅读原文 ${isExternal ? "↗" : "→"}</span>`;
-    const cls = `post-item${hasThumb ? "" : " no-thumb"}${hasLinks ? " post-multi-platform" : ""}`;
-    const projectIds = escapeHtml((post.projects || []).join(" "));
-    const tags = tagsFor(post).map(tagLink).join("");
-    const cardHtml = `<article class="${cls}" data-post-id="${escapeHtml(post.id)}" data-projects="${projectIds}" data-date="${escapeHtml(post.date)}" data-source="${escapeHtml(sourceLabel)}"><div class="post-body"><div class="post-meta-row"><div class="post-tag-group">${tags}${source}</div></div>${titleHtml}${summary}${action}</div>${thumbHtml}</article>`;
-    return `<div class="timeline-row"><div class="timeline-date-col"><span class="timeline-dot" aria-hidden="true"></span><span class="timeline-md">${escapeHtml(parts.md)}</span>${parts.year ? `<span class="timeline-year">${escapeHtml(parts.year)}</span>` : ""}</div>${cardHtml}</div>`;
-  })
-  .join("\n        ");
-
-function replaceSlot(html, slotName, content) {
-  const re = new RegExp(`(<!-- SSR:${slotName} -->)[\\s\\S]*?(<!-- /SSR:${slotName} -->)`, "m");
-  if (!re.test(html)) throw new Error(`Missing SSR slot: ${slotName}`);
-  return html.replace(re, (_, start, end) => start + content + end);
+function pictureImg(src, alt, explicitCard) {
+  const card = explicitCard || thumbAsset(src);
+  const img = `<img src="${escapeHtml(src)}" alt="${escapeHtml(alt)}" loading="lazy" decoding="async" />`;
+  return card ? `<picture><source srcset="${escapeHtml(card)}" type="image/webp" />${img}</picture>` : img;
 }
 
-html = html.replace(/(id="posts-count">)\d+ POSTS/, (_, start) => start + String(posts.length).padStart(2, "0") + " POSTS");
-html = replaceSlot(html, "HEADLINE", headlineHtml);
-html = replaceSlot(html, "BIO", bioHtml);
-html = replaceSlot(html, "LINKS", linksHtml + socialsHtml);
-html = replaceSlot(html, "METRICS", metricsHtml);
-html = replaceSlot(html, "CATEGORIES", categoriesHtml);
-html = replaceSlot(html, "PROJECTS", projectsHtml);
-html = replaceSlot(html, "POSTS", postsHtml);
+function collectLocalCovers() {
+  const postsDir = path.join(ROOT, "content", "posts");
+  if (!fs.existsSync(postsDir)) return [];
+  return fs
+    .readdirSync(postsDir)
+    .filter((file) => file.endsWith(".md"))
+    .map((file) => parsePost(fs.readFileSync(path.join(postsDir, file), "utf8")).cover)
+    .filter(Boolean);
+}
 
-fs.writeFileSync(INDEX_PATH, html, "utf8");
-console.log("Prerendered index.html successfully!");
+async function main() {
+  const external = data.posts || [];
+  const allCovers = [
+    ...projects.map((item) => item.cover),
+    ...external.map((post) => post.cover),
+    ...collectLocalCovers()
+  ];
+  const thumbs = await generateCardThumbs(allCovers);
+  if (thumbs.generated || thumbs.removed) {
+    console.log(`Thumbs updated: +${thumbs.generated} / -${thumbs.removed} (skipped ${thumbs.skipped})`);
+  }
+
+  // 6. Projects
+  const projectsHtml = projects
+    .map((item) => {
+      const stackHtml = (item.stack || [])
+        .slice(0, 3)
+        .map((s) => `<span class="stack-tag">${escapeHtml(s)}</span>`)
+        .join("");
+      const featuredBadge = item.featured ? `<span class="featured-star" title="精选项目">★</span>` : "";
+      const dateText = item.date || item.year || "";
+      const hasMedia = Boolean(item.cover);
+      const mediaCls = item.coverFit === "contain" ? "card-media is-contain" : "card-media";
+      const galleryBadge =
+        item.gallery && item.gallery.length > 1
+          ? `<span class="media-badge">${item.gallery.length} 图</span>`
+          : item.status === "LIVE"
+            ? `<span class="media-badge">LIVE</span>`
+            : "";
+      const mediaHtml = hasMedia
+        ? `<div class="${mediaCls}">${pictureImg(item.cover, `${item.title} 预览图`, item.cardCover)}${galleryBadge}</div>`
+        : "";
+      const directAction =
+        item.demoUrl && item.status === "LIVE"
+          ? `<a class="card-direct-link" href="${escapeHtml(item.demoUrl)}" target="_blank" rel="noopener noreferrer">直达 ↗</a>`
+          : item.repoUrl
+            ? `<a class="card-arrow" href="${escapeHtml(item.repoUrl)}" target="_blank" rel="noopener noreferrer">↗</a>`
+            : `<span class="card-arrow">↗</span>`;
+
+      return `<article class="project-card ${hasMedia ? "" : "no-media"}" data-project-id="${escapeHtml(item.id)}" style="--card-accent:${escapeHtml(item.accent || "#FF4D1A")}" tabindex="0"><div class="card-content"><div><div class="card-top"><div class="card-id-group"><span class="card-id">${escapeHtml(item.id)}</span>${dateText ? `<span class="date-chip">${escapeHtml(dateText)}</span>` : ""}${featuredBadge}</div><span class="status-pill" data-status="${escapeHtml(item.status || "ACTIVE")}">${escapeHtml(item.status || "ACTIVE")}</span></div><h3 class="card-title">${escapeHtml(item.title)}</h3><p class="card-tagline">${escapeHtml(item.tagline)}</p></div><div class="card-footer"><div class="stack-list">${stackHtml}</div>${directAction}</div></div>${mediaHtml}</article>`;
+    })
+    .join("\n        ");
+
+  // 7. Posts
+  let html = fs.readFileSync(INDEX_PATH, "utf8");
+  const posts = [...buildPosts(html, external, projects), ...external].sort((a, b) => dateKey(b).localeCompare(dateKey(a)));
+  buildArchive(posts, html);
+  const postsHtml = posts
+    .map((post) => {
+      const isExternal = !post.local;
+      const hasThumb = Boolean(post.cover);
+      const hasLinks = Boolean(post.links?.length);
+      const primaryUrl = post.url || (hasLinks ? post.links[0].url : "");
+      const readingLinks = hasLinks
+        ? `<div class="post-reading-links" aria-label="选择阅读平台">${post.links
+            .map((link) => {
+              let host = "";
+              try {
+                host = new URL(link.url).hostname;
+              } catch {
+                // ignore
+              }
+              const platform =
+                host === "mp.weixin.qq.com"
+                  ? "wechat"
+                  : host === "zhuanlan.zhihu.com" || host === "www.zhihu.com"
+                    ? "zhihu"
+                    : "";
+              const clsName = platform ? ` is-${platform}` : "";
+              const iconSvg = platform && SOCIAL_SVGS[platform] ? SOCIAL_SVGS[platform] : "";
+              return `<a class="post-platform-link${clsName}" href="${escapeHtml(link.url)}" target="_blank" rel="noopener noreferrer">${iconSvg}<span>${escapeHtml(link.label)}</span><span class="post-platform-arrow" aria-hidden="true">↗</span></a>`;
+            })
+            .join("")}</div>`
+        : "";
+      const sourceLabel = post.source || (isExternal ? "外链阅读" : "站内阅读");
+      const parts = splitDateParts(post.date);
+      const thumbHtml = hasThumb
+        ? `<div class="post-thumb">${pictureImg(post.cover, post.title, post.cardCover)}</div>`
+        : "";
+
+      const target = isExternal ? ' target="_blank" rel="noopener noreferrer"' : "";
+      const titleHtml = `<h3 class="post-title"><a class="post-title-link" href="${escapeHtml(primaryUrl)}"${target}>${escapeHtml(post.title)}</a></h3>`;
+      const source = hasLinks && isExternal ? "" : `<span class="post-source">${escapeHtml(sourceLabel)}</span>`;
+      const summary = post.summary ? `<p class="post-summary">${escapeHtml(post.summary)}</p>` : "";
+      const action = readingLinks || `<span class="post-cta">阅读原文 ${isExternal ? "↗" : "→"}</span>`;
+      const cls = `post-item${hasThumb ? "" : " no-thumb"}${hasLinks ? " post-multi-platform" : ""}`;
+      const projectIds = escapeHtml((post.projects || []).join(" "));
+      const tags = tagsFor(post).map(tagLink).join("");
+      const cardHtml = `<article class="${cls}" data-post-id="${escapeHtml(post.id)}" data-projects="${projectIds}" data-date="${escapeHtml(post.date)}" data-source="${escapeHtml(sourceLabel)}"><div class="post-body"><div class="post-meta-row"><div class="post-tag-group">${tags}${source}</div></div>${titleHtml}${summary}${action}</div>${thumbHtml}</article>`;
+      return `<div class="timeline-row"><div class="timeline-date-col"><span class="timeline-dot" aria-hidden="true"></span><span class="timeline-md">${escapeHtml(parts.md)}</span>${parts.year ? `<span class="timeline-year">${escapeHtml(parts.year)}</span>` : ""}</div>${cardHtml}</div>`;
+    })
+    .join("\n        ");
+
+  function replaceSlot(sourceHtml, slotName, content) {
+    const re = new RegExp(`(<!-- SSR:${slotName} -->)[\\s\\S]*?(<!-- /SSR:${slotName} -->)`, "m");
+    if (!re.test(sourceHtml)) throw new Error(`Missing SSR slot: ${slotName}`);
+    return sourceHtml.replace(re, (_, start, end) => start + content + end);
+  }
+
+  html = html.replace(/(id="posts-count">)\d+ POSTS/, (_, start) => start + String(posts.length).padStart(2, "0") + " POSTS");
+  html = replaceSlot(html, "HEADLINE", headlineHtml);
+  html = replaceSlot(html, "BIO", bioHtml);
+  html = replaceSlot(html, "LINKS", linksHtml + socialsHtml);
+  html = replaceSlot(html, "METRICS", metricsHtml);
+  html = replaceSlot(html, "CATEGORIES", categoriesHtml);
+  html = replaceSlot(html, "PROJECTS", projectsHtml);
+  html = replaceSlot(html, "POSTS", postsHtml);
+
+  fs.writeFileSync(INDEX_PATH, html, "utf8");
+  console.log("Prerendered index.html successfully!");
+}
+
+main().catch((err) => {
+  console.error(err);
+  process.exit(1);
+});
