@@ -46,7 +46,10 @@
       }
     } catch {}
   </script>
-  <link rel="stylesheet" href="css/style.css?v=20261224e" />
+  <link rel="stylesheet" href="css/style.css?v=20261225b" />
+
+
+
   <script
     defer
     src="https://cloud.umami.is/script.js"
@@ -67,8 +70,8 @@
       </a>
 
       <nav class="nav-links" aria-label="主导航">
-        <a href="#projects">Project</a>
         <a href="#blog">Blog</a>
+        <a href="#projects">Project</a>
         <a href="/archive/">Archive</a>
         <a href="#terminal">Console</a>
       </nav>
@@ -109,8 +112,8 @@
     <!-- 窄屏下拉导航菜单 -->
     <nav class="mobile-nav hidden" id="mobile-nav" aria-label="移动端导航">
       <div class="mobile-nav-inner">
-        <a href="#projects"><span class="mono nav-num">01</span><span>Project</span></a>
-        <a href="#blog"><span class="mono nav-num">02</span><span>Blog</span></a>
+        <a href="#blog"><span class="mono nav-num">01</span><span>Blog</span></a>
+        <a href="#projects"><span class="mono nav-num">02</span><span>Project</span></a>
         <a href="/archive/">
           <svg class="nav-num" width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 3h16v4H2zM4 7v10h12V7M8 10h4"/></svg>
           <span>Archive</span>
@@ -138,14 +141,22 @@
             <h1 class="hero-title" id="hero-headline"><!-- SSR:HEADLINE -->Hi, I’m Caesar.<!-- /SSR:HEADLINE --></h1>
           </div>
 
-          <div class="hero-avatar-wrap" id="hero-avatar-wrap">
+          <button
+            type="button"
+            class="hero-avatar-wrap"
+            id="hero-avatar-wrap"
+            aria-expanded="false"
+            aria-controls="scope-panel"
+            aria-label="点击头像查看或切换心电图示波器彩蛋"
+            title="点击头像触发心电图示波器彩蛋"
+          >
             <img
               class="hero-avatar"
               id="hero-avatar"
               src="assets/images/avatar.jpg"
               alt="Caesar Avatar"
             />
-          </div>
+          </button>
         </div>
 
         <p class="hero-bio" id="hero-bio"><!-- SSR:BIO --><span class="hero-bio-line">LLM Engineer · Curious Builder.</span><span class="hero-bio-line">Exploring AI&#39;s capabilities and limitations through the lens of evaluation.</span><span class="hero-bio-line">Building things, sharing ideas, and occasionally playing basketball.</span><!-- /SSR:BIO --></p>
@@ -155,8 +166,8 @@
         <div class="spec-strip" id="hero-metrics"><!-- SSR:METRICS --><div class="spec-cell"><span class="spec-label">FOCUS</span><span class="spec-value">LLM &amp; Agent Evaluation</span></div><div class="spec-cell"><span class="spec-label">STACK</span><span class="spec-value">Python &amp; AI Tools</span></div><div class="spec-cell"><span class="spec-label">MODE</span><span class="spec-value">Always Exploring</span></div><!-- /SSR:METRICS --></div>
       </div>
 
-      <!-- 右侧：可把玩的信号示波器（默认 ECG 生物医学心电模式） -->
-      <aside class="scope-panel" aria-label="互动信号示波器">
+      <!-- 右侧：可把玩的信号示波器（默认 ECG 生物医学心电模式；手机端隐藏，点击头像展开彩蛋） -->
+      <aside class="scope-panel" id="scope-panel" aria-label="互动信号示波器">
         <div class="scope-header mono">
           <div class="scope-title">
             <span class="led-indicator" id="scope-led"></span>
@@ -199,11 +210,32 @@
       </aside>
     </section>
 
-    <!-- 板块 01：个人项目 -->
-    <section id="projects" class="section">
+    <!-- 板块 01：博客与文章（1 篇精选 + 最近 3 篇） -->
+    <section id="blog" class="section">
       <div class="section-head">
         <div>
-          <p class="section-kicker mono">01 // PROJECT</p>
+          <p class="section-kicker mono">01 // BLOG & ARTICLES</p>
+          <h2 class="section-title">博客与文章</h2>
+        </div>
+        <div class="blog-tools">
+          <span class="mono muted-tag" id="posts-count">06 POSTS</span>
+          <a class="archive-link" href="/archive/"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 3h16v4H2zM4 7v10h12V7M8 10h4"/></svg>文章归档</a>
+        </div>
+      </div>
+      <div class="post-showcase" id="posts-container"><!-- SSR:POSTS --><div class="blog-feed">
+          <article class="bcard is-featured has-thumb post-multi-platform" data-post-id="anthropic-agent-evals" data-projects="" data-date="2026-12-22" data-source="公众号 · 知乎"><time class="bcard-date mono" datetime="2026-12-22"><span class="bcard-date-md">12.22</span><span class="bcard-date-year">2026</span></time><div class="bcard-body"><div class="bcard-meta"><span class="bcard-pin">★ 精选</span><time class="bcard-meta-date mono" datetime="2026-12-22">2026.12.22</time></div><h3 class="bcard-title"><a class="post-title-link" href="https://mp.weixin.qq.com/s/w1UiGUHDiQ58Y5pG7NreYA" target="_blank" rel="noopener noreferrer">Anthropic 工程实践：如何从零构建可靠的智能体评测体系？</a></h3><p class="bcard-summary">如何从零构建一套可靠的 AI 智能体评测体系？本文深度解读 Anthropic 的工程实践，结合办公自动化案例，系统拆解评测架构、评分机制、可靠性指标、四类智能体评测方案及工程落地路线，并探讨一个容易被忽视的问题：评测智能体的尺子，本身是否可靠？</p><div class="bcard-foot"><div class="bcard-tags"><a class="post-tag" href="/archive/?tag=Agent%20Evaluation">Agent Evaluation</a></div><div class="bcard-actions" aria-label="选择阅读平台"><a class="bcard-plink is-wechat" href="https://mp.weixin.qq.com/s/w1UiGUHDiQ58Y5pG7NreYA" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9.5 4C5.36 4 2 6.86 2 10.4c0 2.02 1.1 3.82 2.82 5L4.1 17.6l2.46-1.23c.92.28 1.9.43 2.94.43.28 0 .56-.02.83-.05a5.65 5.65 0 0 1-.33-1.92c0-3.32 3.04-6.02 6.8-6.02.3 0 .6.02.89.06C16.95 6.06 13.56 4 9.5 4zm-2.4 4.8a1.05 1.05 0 1 1 0 2.1 1.05 1.05 0 0 1 0-2.1zm4.8 0a1.05 1.05 0 1 1 0 2.1 1.05 1.05 0 0 1 0-2.1zm4.9 1.3c-3.2 0-5.8 2.16-5.8 4.82 0 2.66 2.6 4.82 5.8 4.82.78 0 1.52-.13 2.2-.36l1.94.97-.56-1.76c1.3-.9 2.12-2.22 2.12-3.67 0-2.66-2.6-4.82-5.7-4.82zm-1.95 3.6a.85.85 0 1 1 0 1.7.85.85 0 0 1 0-1.7zm3.8 0a.85.85 0 1 1 0 1.7.85.85 0 0 1 0-1.7z"/></svg><span>公众号</span><span class="bcard-plink-arrow mono" aria-hidden="true">↗</span></a><a class="bcard-plink is-zhihu" href="https://zhuanlan.zhihu.com/p/2118611826543947843" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5.72 5.56h3.95v1.6H7.96c-.12 1.24-.26 2.25-.44 3.08h2.66v1.6H7.22c-.04.24-.08.47-.13.71l2.86 3.55-1.26 1.15-2.06-2.85c-.62 1.55-1.58 2.86-2.88 3.92l-1.15-1.22c1.73-1.46 2.74-3.28 3.06-5.26H3v-1.6h2.85c.16-.86.28-1.88.38-3.08H4.68c-.28.86-.63 1.62-1.05 2.29L2.35 8.6c.88-1.37 1.51-3.13 1.9-5.27l1.64.26c-.14.7-.31 1.36-.52 1.97h.35zm6.57-.26h8.7v13.26h-3.66l-1.92 1.44-.74-1.44h-2.38V5.3zm1.65 1.62v10.02h1.68l.45.82 1.07-.82h2.2V6.92h-5.4z"/></svg><span>知乎</span><span class="bcard-plink-arrow mono" aria-hidden="true">↗</span></a></div></div></div><div class="bcard-thumb"><a class="bcard-thumb-link" href="https://mp.weixin.qq.com/s/w1UiGUHDiQ58Y5pG7NreYA" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true"><picture><source srcset="assets/thumbs/assets/images/post-anthropic-agent-evals.webp" type="image/webp" /><img src="assets/images/post-anthropic-agent-evals.jpg" alt="Anthropic 工程实践：如何从零构建可靠的智能体评测体系？" loading="lazy" decoding="async" /></picture></a></div></article>
+          <article class="bcard is-recent has-thumb is-single-source" data-post-id="looking-back" data-projects="PRJ-02" data-date="2026-12-24" data-source="站内阅读"><time class="bcard-date mono" datetime="2026-12-24"><span class="bcard-date-md">12.24</span><span class="bcard-date-year">2026</span></time><div class="bcard-body"><div class="bcard-meta"><time class="bcard-meta-date mono" datetime="2026-12-24">2026.12.24</time></div><h3 class="bcard-title"><a class="post-title-link" href="/posts/looking-back/">从免费虚拟主机到大语言模型：一些折腾电脑的旧事</a></h3><p class="bcard-summary">凌晨刷视频勾起回忆，翻开很久没看过的 QQ 空间，找到了十五岁时搭过的小站和一些旧截图。从免费虚拟主机到如今的大语言模型，顺手把这些年折腾电脑的零碎经历记下来。</p><div class="bcard-foot"><div class="bcard-tags"><a class="post-tag" href="/archive/?tag=%E9%9A%8F%E7%AC%94">随笔</a><a class="post-tag" href="/archive/?tag=%E6%88%90%E9%95%BF%E8%AE%B0%E5%BD%95">成长记录</a></div><div class="bcard-actions"><span class="bcard-read-hint">站内全文 <span class="bcard-read-arrow mono" aria-hidden="true">→</span></span></div></div></div><div class="bcard-thumb"><a class="bcard-thumb-link" href="/posts/looking-back/" tabindex="-1" aria-hidden="true"><picture><source srcset="/assets/thumbs/content/posts/looking-back/cover.webp" type="image/webp" /><img src="/content/posts/looking-back/cover.png" alt="从免费虚拟主机到大语言模型：一些折腾电脑的旧事" loading="lazy" decoding="async" /></picture></a></div></article>
+          <article class="bcard is-recent has-thumb is-single-source" data-post-id="hello-world" data-projects="" data-date="2026-12-20" data-source="站内阅读"><time class="bcard-date mono" datetime="2026-12-20"><span class="bcard-date-md">12.20</span><span class="bcard-date-year">2026</span></time><div class="bcard-body"><div class="bcard-meta"><time class="bcard-meta-date mono" datetime="2026-12-20">2026.12.20</time></div><h3 class="bcard-title"><a class="post-title-link" href="/posts/hello-world/">Hello World：终于有了自己的个人主页</a></h3><p class="bcard-summary">汇总散落在各处的博客、文章与 Vibe 项目，记录一下，也聊聊模型越来越强之后对 idea 和 taste 的一点感受。</p><div class="bcard-foot"><div class="bcard-tags"><a class="post-tag" href="/archive/?tag=%E9%9A%8F%E7%AC%94">随笔</a></div><div class="bcard-actions"><span class="bcard-read-hint">站内全文 <span class="bcard-read-arrow mono" aria-hidden="true">→</span></span></div></div></div><div class="bcard-thumb"><a class="bcard-thumb-link" href="/posts/hello-world/" tabindex="-1" aria-hidden="true"><picture><source srcset="/assets/thumbs/assets/images/post-hello-world.webp" type="image/webp" /><img src="/assets/images/post-hello-world.jpg" alt="Hello World：终于有了自己的个人主页" loading="lazy" decoding="async" /></picture></a></div></article>
+          <article class="bcard is-recent has-thumb post-multi-platform" data-post-id="terminal-bench-research-agent" data-projects="" data-date="2026-12-18" data-source="公众号 · 知乎"><time class="bcard-date mono" datetime="2026-12-18"><span class="bcard-date-md">12.18</span><span class="bcard-date-year">2026</span></time><div class="bcard-body"><div class="bcard-meta"><time class="bcard-meta-date mono" datetime="2026-12-18">2026.12.18</time></div><h3 class="bcard-title"><a class="post-title-link" href="https://mp.weixin.qq.com/s/elU5BetIllPJcmItAyhjtA" target="_blank" rel="noopener noreferrer">把 AI 关进命令行做科研：深度拆解 Terminal-Bench 家族与科研 Agent 的真实边界</a></h3><p class="bcard-summary">深度拆解 Terminal-Bench 4.1 与 Terminal-Bench-Science 0.1 评测体系，结合真实终端考场架构，系统分析科研 Agent 在文献、仿真、代码验证与长程迭代中的真实能力边界与常见失误。</p><div class="bcard-foot"><div class="bcard-tags"><a class="post-tag" href="/archive/?tag=Research%20Agent">Research Agent</a></div><div class="bcard-actions" aria-label="选择阅读平台"><a class="bcard-plink is-wechat" href="https://mp.weixin.qq.com/s/elU5BetIllPJcmItAyhjtA" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9.5 4C5.36 4 2 6.86 2 10.4c0 2.02 1.1 3.82 2.82 5L4.1 17.6l2.46-1.23c.92.28 1.9.43 2.94.43.28 0 .56-.02.83-.05a5.65 5.65 0 0 1-.33-1.92c0-3.32 3.04-6.02 6.8-6.02.3 0 .6.02.89.06C16.95 6.06 13.56 4 9.5 4zm-2.4 4.8a1.05 1.05 0 1 1 0 2.1 1.05 1.05 0 0 1 0-2.1zm4.8 0a1.05 1.05 0 1 1 0 2.1 1.05 1.05 0 0 1 0-2.1zm4.9 1.3c-3.2 0-5.8 2.16-5.8 4.82 0 2.66 2.6 4.82 5.8 4.82.78 0 1.52-.13 2.2-.36l1.94.97-.56-1.76c1.3-.9 2.12-2.22 2.12-3.67 0-2.66-2.6-4.82-5.7-4.82zm-1.95 3.6a.85.85 0 1 1 0 1.7.85.85 0 0 1 0-1.7zm3.8 0a.85.85 0 1 1 0 1.7.85.85 0 0 1 0-1.7z"/></svg><span>公众号</span><span class="bcard-plink-arrow mono" aria-hidden="true">↗</span></a><a class="bcard-plink is-zhihu" href="https://zhuanlan.zhihu.com/p/2118753189919052430" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5.72 5.56h3.95v1.6H7.96c-.12 1.24-.26 2.25-.44 3.08h2.66v1.6H7.22c-.04.24-.08.47-.13.71l2.86 3.55-1.26 1.15-2.06-2.85c-.62 1.55-1.58 2.86-2.88 3.92l-1.15-1.22c1.73-1.46 2.74-3.28 3.06-5.26H3v-1.6h2.85c.16-.86.28-1.88.38-3.08H4.68c-.28.86-.63 1.62-1.05 2.29L2.35 8.6c.88-1.37 1.51-3.13 1.9-5.27l1.64.26c-.14.7-.31 1.36-.52 1.97h.35zm6.57-.26h8.7v13.26h-3.66l-1.92 1.44-.74-1.44h-2.38V5.3zm1.65 1.62v10.02h1.68l.45.82 1.07-.82h2.2V6.92h-5.4z"/></svg><span>知乎</span><span class="bcard-plink-arrow mono" aria-hidden="true">↗</span></a></div></div></div><div class="bcard-thumb"><a class="bcard-thumb-link" href="https://mp.weixin.qq.com/s/elU5BetIllPJcmItAyhjtA" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true"><picture><source srcset="assets/thumbs/assets/images/post-terminal-bench-cover.webp" type="image/webp" /><img src="assets/images/post-terminal-bench-cover.jpg" alt="把 AI 关进命令行做科研：深度拆解 Terminal-Bench 家族与科研 Agent 的真实边界" loading="lazy" decoding="async" /></picture></a></div></article>
+        </div>
+        <div class="blog-feed-foot"><a class="blog-all-link" href="/archive/">浏览全部 06 篇文章归档 <span aria-hidden="true">→</span></a></div><!-- /SSR:POSTS --></div>
+    </section>
+
+    <!-- 板块 02：个人项目 -->
+    <section id="projects" class="section section-divider">
+      <div class="section-head">
+        <div>
+          <p class="section-kicker mono">02 // PROJECT</p>
           <h2 class="section-title">个人项目</h2>
         </div>
 
@@ -231,26 +263,6 @@
         <article class="project-card " data-project-id="PRJ-01" style="--card-accent:#FF4D1A" tabindex="0"><div class="card-content"><div><div class="card-top"><div class="card-id-group"><span class="card-id">PRJ-01</span><span class="date-chip">2026-09-29</span><span class="featured-star" title="精选项目">★</span></div><span class="status-pill" data-status="ACTIVE">ACTIVE</span></div><h3 class="card-title">diagram-skill</h3><p class="card-tagline">16 套独立可运行的科研与数据分析绘图模板 / Agent Skill 库，复制替换数据即可出图。</p></div><div class="card-footer"><div class="stack-list"><span class="stack-tag">Python</span><span class="stack-tag">Matplotlib</span><span class="stack-tag">Agent Skill</span></div><a class="card-arrow" href="https://github.com/zyt0002/diagram-skill" target="_blank" rel="noopener noreferrer">↗</a></div></div><div class="card-media is-contain"><img src="assets/images/diagram-benchmark-heatmap.png" alt="diagram-skill 预览图" loading="lazy" decoding="async" /><span class="media-badge">4 图</span></div></article><!-- /SSR:PROJECTS --></div>
 
       <div class="empty-state hidden" id="empty-state" aria-hidden="true"></div>
-    </section>
-
-    <!-- 板块 02：博客与文章（全宽时间线 · 左文右图） -->
-    <section id="blog" class="section section-divider">
-      <div class="section-head">
-        <div>
-          <p class="section-kicker mono">02 // BLOG & ARTICLES</p>
-          <h2 class="section-title">博客与文章</h2>
-        </div>
-        <div class="blog-tools">
-          <span class="mono muted-tag" id="posts-count">06 POSTS</span>
-          <a class="archive-link" href="/archive/"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 3h16v4H2zM4 7v10h12V7M8 10h4"/></svg>文章归档</a>
-        </div>
-      </div>
-      <div class="post-list" id="posts-container"><!-- SSR:POSTS --><div class="timeline-row"><div class="timeline-date-col"><span class="timeline-dot" aria-hidden="true"></span><span class="timeline-md">12.24</span><span class="timeline-year">2026</span></div><article class="post-item" data-post-id="looking-back" data-projects="PRJ-02" data-date="2026-12-24" data-source="站内阅读"><div class="post-body"><div class="post-meta-row"><div class="post-tag-group"><a class="post-tag" href="/archive/?tag=%E9%9A%8F%E7%AC%94">随笔</a><a class="post-tag" href="/archive/?tag=%E6%88%90%E9%95%BF%E8%AE%B0%E5%BD%95">成长记录</a><span class="post-source">站内阅读</span></div></div><h3 class="post-title"><a class="post-title-link" href="/posts/looking-back/">从免费虚拟主机到大语言模型：一些折腾电脑的旧事</a></h3><p class="post-summary">凌晨刷视频勾起回忆，翻开很久没看过的 QQ 空间，找到了十五岁时搭过的小站和一些旧截图。从免费虚拟主机到如今的大语言模型，顺手把这些年折腾电脑的零碎经历记下来。</p><span class="post-cta">阅读原文 →</span></div><div class="post-thumb"><picture><source srcset="/assets/thumbs/content/posts/looking-back/cover.webp" type="image/webp" /><img src="/content/posts/looking-back/cover.png" alt="从免费虚拟主机到大语言模型：一些折腾电脑的旧事" loading="lazy" decoding="async" /></picture></div></article></div>
-        <div class="timeline-row"><div class="timeline-date-col"><span class="timeline-dot" aria-hidden="true"></span><span class="timeline-md">12.22</span><span class="timeline-year">2026</span></div><article class="post-item post-multi-platform" data-post-id="anthropic-agent-evals" data-projects="" data-date="2026-12-22" data-source="公众号 · 知乎"><div class="post-body"><div class="post-meta-row"><div class="post-tag-group"><a class="post-tag" href="/archive/?tag=Agent%20Evaluation">Agent Evaluation</a></div></div><h3 class="post-title"><a class="post-title-link" href="https://mp.weixin.qq.com/s/w1UiGUHDiQ58Y5pG7NreYA" target="_blank" rel="noopener noreferrer">Anthropic 工程实践：如何从零构建可靠的智能体评测体系？</a></h3><p class="post-summary">如何从零构建一套可靠的 AI 智能体评测体系？本文深度解读 Anthropic 的工程实践，结合办公自动化案例，系统拆解评测架构、评分机制、可靠性指标、四类智能体评测方案及工程落地路线，并探讨一个容易被忽视的问题：评测智能体的尺子，本身是否可靠？</p><div class="post-reading-links" aria-label="选择阅读平台"><a class="post-platform-link is-wechat" href="https://mp.weixin.qq.com/s/w1UiGUHDiQ58Y5pG7NreYA" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9.5 4C5.36 4 2 6.86 2 10.4c0 2.02 1.1 3.82 2.82 5L4.1 17.6l2.46-1.23c.92.28 1.9.43 2.94.43.28 0 .56-.02.83-.05a5.65 5.65 0 0 1-.33-1.92c0-3.32 3.04-6.02 6.8-6.02.3 0 .6.02.89.06C16.95 6.06 13.56 4 9.5 4zm-2.4 4.8a1.05 1.05 0 1 1 0 2.1 1.05 1.05 0 0 1 0-2.1zm4.8 0a1.05 1.05 0 1 1 0 2.1 1.05 1.05 0 0 1 0-2.1zm4.9 1.3c-3.2 0-5.8 2.16-5.8 4.82 0 2.66 2.6 4.82 5.8 4.82.78 0 1.52-.13 2.2-.36l1.94.97-.56-1.76c1.3-.9 2.12-2.22 2.12-3.67 0-2.66-2.6-4.82-5.7-4.82zm-1.95 3.6a.85.85 0 1 1 0 1.7.85.85 0 0 1 0-1.7zm3.8 0a.85.85 0 1 1 0 1.7.85.85 0 0 1 0-1.7z"/></svg><span>公众号</span><span class="post-platform-arrow" aria-hidden="true">↗</span></a><a class="post-platform-link is-zhihu" href="https://zhuanlan.zhihu.com/p/2118611826543947843" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5.72 5.56h3.95v1.6H7.96c-.12 1.24-.26 2.25-.44 3.08h2.66v1.6H7.22c-.04.24-.08.47-.13.71l2.86 3.55-1.26 1.15-2.06-2.85c-.62 1.55-1.58 2.86-2.88 3.92l-1.15-1.22c1.73-1.46 2.74-3.28 3.06-5.26H3v-1.6h2.85c.16-.86.28-1.88.38-3.08H4.68c-.28.86-.63 1.62-1.05 2.29L2.35 8.6c.88-1.37 1.51-3.13 1.9-5.27l1.64.26c-.14.7-.31 1.36-.52 1.97h.35zm6.57-.26h8.7v13.26h-3.66l-1.92 1.44-.74-1.44h-2.38V5.3zm1.65 1.62v10.02h1.68l.45.82 1.07-.82h2.2V6.92h-5.4z"/></svg><span>知乎</span><span class="post-platform-arrow" aria-hidden="true">↗</span></a></div></div><div class="post-thumb"><picture><source srcset="assets/thumbs/assets/images/post-anthropic-agent-evals.webp" type="image/webp" /><img src="assets/images/post-anthropic-agent-evals.jpg" alt="Anthropic 工程实践：如何从零构建可靠的智能体评测体系？" loading="lazy" decoding="async" /></picture></div></article></div>
-        <div class="timeline-row"><div class="timeline-date-col"><span class="timeline-dot" aria-hidden="true"></span><span class="timeline-md">12.20</span><span class="timeline-year">2026</span></div><article class="post-item" data-post-id="hello-world" data-projects="" data-date="2026-12-20" data-source="站内阅读"><div class="post-body"><div class="post-meta-row"><div class="post-tag-group"><a class="post-tag" href="/archive/?tag=%E9%9A%8F%E7%AC%94">随笔</a><span class="post-source">站内阅读</span></div></div><h3 class="post-title"><a class="post-title-link" href="/posts/hello-world/">Hello World：终于有了自己的个人主页</a></h3><p class="post-summary">汇总散落在各处的博客、文章与 Vibe 项目，记录一下，也聊聊模型越来越强之后对 idea 和 taste 的一点感受。</p><span class="post-cta">阅读原文 →</span></div><div class="post-thumb"><picture><source srcset="/assets/thumbs/assets/images/post-hello-world.webp" type="image/webp" /><img src="/assets/images/post-hello-world.jpg" alt="Hello World：终于有了自己的个人主页" loading="lazy" decoding="async" /></picture></div></article></div>
-        <div class="timeline-row"><div class="timeline-date-col"><span class="timeline-dot" aria-hidden="true"></span><span class="timeline-md">12.18</span><span class="timeline-year">2026</span></div><article class="post-item post-multi-platform" data-post-id="terminal-bench-research-agent" data-projects="" data-date="2026-12-18" data-source="公众号 · 知乎"><div class="post-body"><div class="post-meta-row"><div class="post-tag-group"><a class="post-tag" href="/archive/?tag=Research%20Agent">Research Agent</a></div></div><h3 class="post-title"><a class="post-title-link" href="https://mp.weixin.qq.com/s/elU5BetIllPJcmItAyhjtA" target="_blank" rel="noopener noreferrer">把 AI 关进命令行做科研：深度拆解 Terminal-Bench 家族与科研 Agent 的真实边界</a></h3><p class="post-summary">深度拆解 Terminal-Bench 4.1 与 Terminal-Bench-Science 0.1 评测体系，结合真实终端考场架构，系统分析科研 Agent 在文献、仿真、代码验证与长程迭代中的真实能力边界与常见失误。</p><div class="post-reading-links" aria-label="选择阅读平台"><a class="post-platform-link is-wechat" href="https://mp.weixin.qq.com/s/elU5BetIllPJcmItAyhjtA" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9.5 4C5.36 4 2 6.86 2 10.4c0 2.02 1.1 3.82 2.82 5L4.1 17.6l2.46-1.23c.92.28 1.9.43 2.94.43.28 0 .56-.02.83-.05a5.65 5.65 0 0 1-.33-1.92c0-3.32 3.04-6.02 6.8-6.02.3 0 .6.02.89.06C16.95 6.06 13.56 4 9.5 4zm-2.4 4.8a1.05 1.05 0 1 1 0 2.1 1.05 1.05 0 0 1 0-2.1zm4.8 0a1.05 1.05 0 1 1 0 2.1 1.05 1.05 0 0 1 0-2.1zm4.9 1.3c-3.2 0-5.8 2.16-5.8 4.82 0 2.66 2.6 4.82 5.8 4.82.78 0 1.52-.13 2.2-.36l1.94.97-.56-1.76c1.3-.9 2.12-2.22 2.12-3.67 0-2.66-2.6-4.82-5.7-4.82zm-1.95 3.6a.85.85 0 1 1 0 1.7.85.85 0 0 1 0-1.7zm3.8 0a.85.85 0 1 1 0 1.7.85.85 0 0 1 0-1.7z"/></svg><span>公众号</span><span class="post-platform-arrow" aria-hidden="true">↗</span></a><a class="post-platform-link is-zhihu" href="https://zhuanlan.zhihu.com/p/2118753189919052430" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5.72 5.56h3.95v1.6H7.96c-.12 1.24-.26 2.25-.44 3.08h2.66v1.6H7.22c-.04.24-.08.47-.13.71l2.86 3.55-1.26 1.15-2.06-2.85c-.62 1.55-1.58 2.86-2.88 3.92l-1.15-1.22c1.73-1.46 2.74-3.28 3.06-5.26H3v-1.6h2.85c.16-.86.28-1.88.38-3.08H4.68c-.28.86-.63 1.62-1.05 2.29L2.35 8.6c.88-1.37 1.51-3.13 1.9-5.27l1.64.26c-.14.7-.31 1.36-.52 1.97h.35zm6.57-.26h8.7v13.26h-3.66l-1.92 1.44-.74-1.44h-2.38V5.3zm1.65 1.62v10.02h1.68l.45.82 1.07-.82h2.2V6.92h-5.4z"/></svg><span>知乎</span><span class="post-platform-arrow" aria-hidden="true">↗</span></a></div></div><div class="post-thumb"><picture><source srcset="assets/thumbs/assets/images/post-terminal-bench-cover.webp" type="image/webp" /><img src="assets/images/post-terminal-bench-cover.jpg" alt="把 AI 关进命令行做科研：深度拆解 Terminal-Bench 家族与科研 Agent 的真实边界" loading="lazy" decoding="async" /></picture></div></article></div>
-        <div class="timeline-row"><div class="timeline-date-col"><span class="timeline-dot" aria-hidden="true"></span><span class="timeline-md">12.15</span><span class="timeline-year">2026</span></div><article class="post-item post-multi-platform" data-post-id="llm-quantization-qwen" data-projects="" data-date="2026-12-15" data-source="公众号 · 知乎"><div class="post-body"><div class="post-meta-row"><div class="post-tag-group"><a class="post-tag" href="/archive/?tag=LLM%20%E9%87%8F%E5%8C%96">LLM 量化</a></div></div><h3 class="post-title"><a class="post-title-link" href="https://mp.weixin.qq.com/s/x_PsFAXHj3dRMcv9EFZXFA" target="_blank" rel="noopener noreferrer">大模型量化入门：以千问为例</a></h3><p class="post-summary">从「同一个千问模型，为什么 IQ3_XXS / IQ4_XS / Q4_K_XL 体积差这么多」这一直观问题切入，讲清楚权重压缩、位宽取舍、MoE 架构特点与本地部署时的实用选型思路。</p><div class="post-reading-links" aria-label="选择阅读平台"><a class="post-platform-link is-wechat" href="https://mp.weixin.qq.com/s/x_PsFAXHj3dRMcv9EFZXFA" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M9.5 4C5.36 4 2 6.86 2 10.4c0 2.02 1.1 3.82 2.82 5L4.1 17.6l2.46-1.23c.92.28 1.9.43 2.94.43.28 0 .56-.02.83-.05a5.65 5.65 0 0 1-.33-1.92c0-3.32 3.04-6.02 6.8-6.02.3 0 .6.02.89.06C16.95 6.06 13.56 4 9.5 4zm-2.4 4.8a1.05 1.05 0 1 1 0 2.1 1.05 1.05 0 0 1 0-2.1zm4.8 0a1.05 1.05 0 1 1 0 2.1 1.05 1.05 0 0 1 0-2.1zm4.9 1.3c-3.2 0-5.8 2.16-5.8 4.82 0 2.66 2.6 4.82 5.8 4.82.78 0 1.52-.13 2.2-.36l1.94.97-.56-1.76c1.3-.9 2.12-2.22 2.12-3.67 0-2.66-2.6-4.82-5.7-4.82zm-1.95 3.6a.85.85 0 1 1 0 1.7.85.85 0 0 1 0-1.7zm3.8 0a.85.85 0 1 1 0 1.7.85.85 0 0 1 0-1.7z"/></svg><span>公众号</span><span class="post-platform-arrow" aria-hidden="true">↗</span></a><a class="post-platform-link is-zhihu" href="https://zhuanlan.zhihu.com/p/2116302953204270651" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M5.72 5.56h3.95v1.6H7.96c-.12 1.24-.26 2.25-.44 3.08h2.66v1.6H7.22c-.04.24-.08.47-.13.71l2.86 3.55-1.26 1.15-2.06-2.85c-.62 1.55-1.58 2.86-2.88 3.92l-1.15-1.22c1.73-1.46 2.74-3.28 3.06-5.26H3v-1.6h2.85c.16-.86.28-1.88.38-3.08H4.68c-.28.86-.63 1.62-1.05 2.29L2.35 8.6c.88-1.37 1.51-3.13 1.9-5.27l1.64.26c-.14.7-.31 1.36-.52 1.97h.35zm6.57-.26h8.7v13.26h-3.66l-1.92 1.44-.74-1.44h-2.38V5.3zm1.65 1.62v10.02h1.68l.45.82 1.07-.82h2.2V6.92h-5.4z"/></svg><span>知乎</span><span class="post-platform-arrow" aria-hidden="true">↗</span></a></div></div><div class="post-thumb"><picture><source srcset="assets/thumbs/assets/images/post-llm-quant-cover.webp" type="image/webp" /><img src="assets/images/post-llm-quant-cover.jpg" alt="大模型量化入门：以千问为例" loading="lazy" decoding="async" /></picture></div></article></div>
-        <div class="timeline-row"><div class="timeline-date-col"><span class="timeline-dot" aria-hidden="true"></span><span class="timeline-md">08.22</span><span class="timeline-year">2026</span></div><article class="post-item" data-post-id="agent-harness-01" data-projects="" data-date="2026-08-22" data-source="知乎"><div class="post-body"><div class="post-meta-row"><div class="post-tag-group"><a class="post-tag" href="/archive/?tag=Agent">Agent</a><span class="post-source">知乎</span></div></div><h3 class="post-title"><a class="post-title-link" href="https://zhuanlan.zhihu.com/p/2074575129707804200" target="_blank" rel="noopener noreferrer">Agent Harness学习：01-从MiniAgent开始</a></h3><p class="post-summary">以极简可运行的 MiniAgent 为切入点，逐层拆解 ACP 协议层、Agent Loop 核心循环（历史瘦身 → 调 LLM → 执行工具）、Tools / Skill / MCP 工具层以及模型适配层的工程骨架。</p><span class="post-cta">阅读原文 ↗</span></div><div class="post-thumb"><picture><source srcset="assets/thumbs/assets/images/post-agent-harness.webp" type="image/webp" /><img src="assets/images/post-agent-harness.jpg" alt="Agent Harness学习：01-从MiniAgent开始" loading="lazy" decoding="async" /></picture></div></article></div><!-- /SSR:POSTS --></div>
     </section>
 
     <!-- 板块 03：底部迷你互动控制台 -->
@@ -348,8 +360,8 @@
 
   <div class="toast mono" id="toast" role="status" aria-live="polite"></div>
 
-  <script src="data/content.js?v=20261224e"></script>
-  <script src="js/oscilloscope.js?v=20261224e"></script>
-  <script src="js/app.js?v=20261224e"></script>
+  <script src="data/content.js?v=20261225b"></script>
+  <script src="js/oscilloscope.js?v=20261225b"></script>
+  <script src="js/app.js?v=20261225b"></script>
 </body>
 </html>

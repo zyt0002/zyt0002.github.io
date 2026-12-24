@@ -1,6 +1,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const { escapeHtml: esc } = require("markdown-it")().utils;
+const { thumbAsset } = require("./optimize-images");
 const root = path.resolve(__dirname, "..");
 
 function tagsFor(post) {
@@ -21,17 +22,40 @@ function group(items, key) {
   return groups;
 }
 
+function normalizeAssetUrl(src) {
+  if (!src || /^https?:\/\//i.test(src)) return src;
+  return src.startsWith("/") ? src : "/" + src;
+}
+
+function entryThumb(post, href, target) {
+  if (!post.cover) return "";
+  const fullSrc = normalizeAssetUrl(post.cover);
+  const thumb = thumbAsset(fullSrc);
+  const img = `<img src="${esc(fullSrc)}" alt="${esc(post.title)}" loading="lazy" decoding="async">`;
+  const media = thumb ? `<picture><source srcset="${esc(thumb)}" type="image/webp">${img}</picture>` : img;
+  return `<a class="entry-thumb" href="${esc(href)}"${target} tabindex="-1" aria-hidden="true">${media}</a>`;
+}
+
 function entry(post) {
   const target = post.local ? "" : ' target="_blank" rel="noopener noreferrer"';
   const href = post.url || post.links[0].url;
   const platforms = post.links?.length ? post.links : (post.local ? [] : [{ label: post.source || "外链", url: href }]);
   const sources = platforms.map(link => `<a href="${esc(link.url)}" target="_blank" rel="noopener noreferrer">${esc(link.label)} ↗</a>`);
   if (post.local) sources.unshift("站内");
-  return `<li class="entry" id="entry-${esc(post.id)}" data-units="${post.local ? post.units : 0}">
+  const summary = post.summary ? `<p class="entry-summary">${esc(post.summary)}</p>` : "";
+  const thumb = entryThumb(post, href, target);
+  const cls = thumb ? "entry has-thumb" : "entry";
+  return `<li class="${cls}" id="entry-${esc(post.id)}" data-units="${post.local ? post.units : 0}">
     <time class="mono" datetime="${esc(post.date)}">${esc(post.date.slice(5).replace("-", "."))}</time>
-    <a class="entry-title" href="${esc(href)}"${target}>${esc(post.title)}</a>
-    <span class="entry-source">${sources.join(" · ")}</span>
-    <div class="entry-tags">${tagsFor(post).map(tagLink).join("")}</div>
+    <div class="entry-main">
+      <a class="entry-title" href="${esc(href)}"${target}>${esc(post.title)}</a>
+      ${summary}
+      <div class="entry-foot">
+        <div class="entry-tags">${tagsFor(post).map(tagLink).join("")}</div>
+        <span class="entry-source">${sources.join(" · ")}</span>
+      </div>
+    </div>
+    ${thumb}
   </li>`;
 }
 

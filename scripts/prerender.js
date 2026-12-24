@@ -163,55 +163,83 @@ async function main() {
     })
     .join("\n        ");
 
-  // 7. Posts
+  // 7. Posts（首页：1 篇精选 + 最近 3 篇统一语义卡片结构，支持多套紧凑图文布局变体；完整归档在 /archive/）
   let html = fs.readFileSync(INDEX_PATH, "utf8");
   const posts = [...buildPosts(html, external, projects), ...external].sort((a, b) => dateKey(b).localeCompare(dateKey(a)));
   buildArchive(posts, html);
-  const postsHtml = posts
-    .map((post) => {
-      const isExternal = !post.local;
-      const hasThumb = Boolean(post.cover);
-      const hasLinks = Boolean(post.links?.length);
-      const primaryUrl = post.url || (hasLinks ? post.links[0].url : "");
-      const readingLinks = hasLinks
-        ? `<div class="post-reading-links" aria-label="选择阅读平台">${post.links
-            .map((link) => {
-              let host = "";
-              try {
-                host = new URL(link.url).hostname;
-              } catch {
-                // ignore
-              }
-              const platform =
-                host === "mp.weixin.qq.com"
-                  ? "wechat"
-                  : host === "zhuanlan.zhihu.com" || host === "www.zhihu.com"
-                    ? "zhihu"
-                    : "";
-              const clsName = platform ? ` is-${platform}` : "";
-              const iconSvg = platform && SOCIAL_SVGS[platform] ? SOCIAL_SVGS[platform] : "";
-              return `<a class="post-platform-link${clsName}" href="${escapeHtml(link.url)}" target="_blank" rel="noopener noreferrer">${iconSvg}<span>${escapeHtml(link.label)}</span><span class="post-platform-arrow" aria-hidden="true">↗</span></a>`;
-            })
-            .join("")}</div>`
-        : "";
-      const sourceLabel = post.source || (isExternal ? "外链阅读" : "站内阅读");
-      const parts = splitDateParts(post.date);
-      const thumbHtml = hasThumb
-        ? `<div class="post-thumb">${pictureImg(post.cover, post.title, post.cardCover)}</div>`
-        : "";
 
-      const target = isExternal ? ' target="_blank" rel="noopener noreferrer"' : "";
-      const titleHtml = `<h3 class="post-title"><a class="post-title-link" href="${escapeHtml(primaryUrl)}"${target}>${escapeHtml(post.title)}</a></h3>`;
-      const source = hasLinks && isExternal ? "" : `<span class="post-source">${escapeHtml(sourceLabel)}</span>`;
-      const summary = post.summary ? `<p class="post-summary">${escapeHtml(post.summary)}</p>` : "";
-      const action = readingLinks || `<span class="post-cta">阅读原文 ${isExternal ? "↗" : "→"}</span>`;
-      const cls = `post-item${hasThumb ? "" : " no-thumb"}${hasLinks ? " post-multi-platform" : ""}`;
-      const projectIds = escapeHtml((post.projects || []).join(" "));
-      const tags = tagsFor(post).map(tagLink).join("");
-      const cardHtml = `<article class="${cls}" data-post-id="${escapeHtml(post.id)}" data-projects="${projectIds}" data-date="${escapeHtml(post.date)}" data-source="${escapeHtml(sourceLabel)}"><div class="post-body"><div class="post-meta-row"><div class="post-tag-group">${tags}${source}</div></div>${titleHtml}${summary}${action}</div>${thumbHtml}</article>`;
-      return `<div class="timeline-row"><div class="timeline-date-col"><span class="timeline-dot" aria-hidden="true"></span><span class="timeline-md">${escapeHtml(parts.md)}</span>${parts.year ? `<span class="timeline-year">${escapeHtml(parts.year)}</span>` : ""}</div>${cardHtml}</div>`;
-    })
-    .join("\n        ");
+  function renderCardActions(post) {
+    const isExternal = !post.local;
+    if (post.links?.length) {
+      const localPill = post.local
+        ? `<a class="bcard-plink is-local" href="${escapeHtml(post.url)}"><span>站内</span><span class="bcard-plink-arrow mono" aria-hidden="true">→</span></a>`
+        : "";
+      const extPills = post.links
+        .map((link) => {
+          let host = "";
+          try {
+            host = new URL(link.url).hostname;
+          } catch {
+            // ignore
+          }
+          const platform =
+            host === "mp.weixin.qq.com"
+              ? "wechat"
+              : host === "zhuanlan.zhihu.com" || host === "www.zhihu.com"
+                ? "zhihu"
+                : "";
+          const clsName = platform ? ` is-${platform}` : "";
+          const iconSvg = platform && SOCIAL_SVGS[platform] ? SOCIAL_SVGS[platform] : "";
+          return `<a class="bcard-plink${clsName}" href="${escapeHtml(link.url)}" target="_blank" rel="noopener noreferrer">${iconSvg}<span>${escapeHtml(link.label)}</span><span class="bcard-plink-arrow mono" aria-hidden="true">↗</span></a>`;
+        })
+        .join("");
+      return `<div class="bcard-actions" aria-label="选择阅读平台">${localPill}${extPills}</div>`;
+    }
+    const readLabel = isExternal ? (post.source || "外链全文") : "站内全文";
+    const arrow = isExternal ? "↗" : "→";
+    return `<div class="bcard-actions"><span class="bcard-read-hint">${escapeHtml(readLabel)} <span class="bcard-read-arrow mono" aria-hidden="true">${arrow}</span></span></div>`;
+  }
+
+  function renderBlogCard(post, isFeatured = false) {
+    if (!post) return "";
+    const isExternal = !post.local;
+    const hasThumb = Boolean(post.cover);
+    const hasLinks = Boolean(post.links?.length);
+    const primaryUrl = post.url || (hasLinks ? post.links[0].url : "");
+    const target = isExternal ? ' target="_blank" rel="noopener noreferrer"' : "";
+    const sourceLabel = post.source || (isExternal ? "外链阅读" : "站内阅读");
+    const parts = splitDateParts(post.date);
+    const inlineDate = parts.year ? `${parts.year}.${parts.md}` : (post.date || "");
+    const projectIds = escapeHtml((post.projects || []).join(" "));
+    const tagsHtml = tagsFor(post).map(tagLink).join("");
+    const pinHtml = isFeatured ? `<span class="bcard-pin">★ 精选</span>` : "";
+    const summaryHtml = post.summary ? `<p class="bcard-summary">${escapeHtml(post.summary)}</p>` : "";
+    const actionsHtml = renderCardActions(post);
+    const thumbHtml = hasThumb
+      ? `<div class="bcard-thumb"><a class="bcard-thumb-link" href="${escapeHtml(primaryUrl)}"${target} tabindex="-1" aria-hidden="true">${pictureImg(post.cover, post.title, post.cardCover)}</a></div>`
+      : "";
+    const cls = [
+      "bcard",
+      isFeatured ? "is-featured" : "is-recent",
+      hasThumb ? "has-thumb" : "no-thumb",
+      hasLinks ? "post-multi-platform" : "is-single-source"
+    ].join(" ");
+
+    return `<article class="${cls}" data-post-id="${escapeHtml(post.id)}" data-projects="${projectIds}" data-date="${escapeHtml(post.date)}" data-source="${escapeHtml(sourceLabel)}"><time class="bcard-date mono" datetime="${escapeHtml(post.date)}"><span class="bcard-date-md">${escapeHtml(parts.md)}</span>${parts.year ? `<span class="bcard-date-year">${escapeHtml(parts.year)}</span>` : ""}</time><div class="bcard-body"><div class="bcard-meta">${pinHtml}<time class="bcard-meta-date mono" datetime="${escapeHtml(post.date)}">${escapeHtml(inlineDate)}</time></div><h3 class="bcard-title"><a class="post-title-link" href="${escapeHtml(primaryUrl)}"${target}>${escapeHtml(post.title)}</a></h3>${summaryHtml}<div class="bcard-foot">${tagsHtml ? `<div class="bcard-tags">${tagsHtml}</div>` : ""}${actionsHtml}</div></div>${thumbHtml}</article>`;
+  }
+
+  const featuredPost = posts.find((post) => post.featured) || posts[0];
+  const recentPosts = posts.filter((post) => post !== featuredPost).slice(0, 3);
+  const feedCardsHtml = [
+    renderBlogCard(featuredPost, true),
+    ...recentPosts.map((post) => renderBlogCard(post, false))
+  ]
+    .filter(Boolean)
+    .join("\n          ");
+  const totalPostsLabel = String(posts.length).padStart(2, "0");
+  const postsHtml = feedCardsHtml
+    ? `<div class="blog-feed">\n          ${feedCardsHtml}\n        </div>\n        <div class="blog-feed-foot"><a class="blog-all-link" href="/archive/">浏览全部 ${totalPostsLabel} 篇文章归档 <span aria-hidden="true">→</span></a></div>`
+    : "";
 
   function replaceSlot(sourceHtml, slotName, content) {
     const re = new RegExp(`(<!-- SSR:${slotName} -->)[\\s\\S]*?(<!-- /SSR:${slotName} -->)`, "m");

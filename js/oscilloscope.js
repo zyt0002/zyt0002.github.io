@@ -403,7 +403,7 @@
   let inView = true;
 
   function shouldAnimate() {
-    return !reducedMotionQuery.matches && !document.hidden && inView;
+    return !reducedMotionQuery.matches && !document.hidden && inView && canvas.offsetParent !== null;
   }
 
   function renderFrame() {
@@ -527,9 +527,20 @@
     }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
   }
 
+  window.addEventListener("caesar:scope-toggle", () => {
+    resizeCanvas();
+    syncAnimation();
+    if (!rafId && canvas.offsetParent !== null) renderFrame();
+  });
+
+  window.addEventListener("caesar:scope-pulse", () => {
+    cycleEcgStage();
+  });
+
   window.addEventListener("resize", () => {
     resizeCanvas();
-    if (!rafId) renderFrame();
+    syncAnimation();
+    if (!rafId && canvas.offsetParent !== null) renderFrame();
   });
   resizeCanvas();
   syncEcgHud();
