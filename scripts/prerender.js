@@ -1,10 +1,6 @@
-/**
- * 零依赖静态预渲染脚本（Zero-Framework Prerender）
- * 用法：node scripts/prerender.js
- * 作用：读取 data/content.js，将核心内容直接预渲染写入 index.html，
- *      确保 Google、百度、微信卡片和任意 AI 爬虫在不执行 JS 时也能读到完整内容，
- *      浏览器加载后由 app.js 无缝接管交互。
- */
+// npm run build：先构建文章，再把完整时间线和主页内容写入 index.html。
+const { buildPosts } = require("./build-posts");
+const { buildArchive, tagsFor, tagLink } = require("./archive");
 const fs = require("fs");
 const path = require("path");
 const vm = require("vm");
@@ -20,17 +16,6 @@ function escapeHtml(str) {
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&#39;");
-}
-
-function formatInline(text) {
-  return escapeHtml(text)
-    .replace(/`([^`]+)`/g, "<code>$1</code>")
-    .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
-    .replace(/~~([^~]+)~~/g, "<del>$1</del>")
-    .replace(
-      /\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,
-      '<a href="$2" target="_blank" rel="noopener noreferrer" style="color:var(--accent);text-decoration:underline">$1</a>'
-    );
 }
 
 function dateKey(item) {
@@ -151,10 +136,13 @@ const projectsHtml = projects
   .join("\n        ");
 
 // 7. Posts
-const posts = [...(data.posts || [])].sort((a, b) => dateKey(b).localeCompare(dateKey(a)));
+let html = fs.readFileSync(INDEX_PATH, "utf8");
+const external = data.posts || [];
+const posts = [...buildPosts(html, external, projects), ...external].sort((a, b) => dateKey(b).localeCompare(dateKey(a)));
+buildArchive(posts, html);
 const postsHtml = posts
   .map((post) => {
-    const isExternal = Boolean(post.url);
+    const isExternal = !post.local;
     const hasThumb = Boolean(post.cover);
     const hasLinks = Boolean(post.links?.length);
     const primaryUrl = post.url || (hasLinks ? post.links[0].url : "");
@@ -184,17 +172,16 @@ const postsHtml = posts
     const thumbHtml = hasThumb
       ? `<div class="post-thumb"><img src="${escapeHtml(post.cover)}" alt="${escapeHtml(post.title)}" loading="lazy" /></div>`
       : "";
-    const titleHtml =
-      hasLinks && primaryUrl
-        ? `<h3 class="post-title"><a class="post-title-link" href="${escapeHtml(primaryUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(post.title)}</a></h3>`
-        : `<h3 class="post-title">${escapeHtml(post.title)}</h3>`;
-    const inner = `<div class="post-body"><div class="post-meta-row"><div class="post-tag-group"><span class="post-tag">${escapeHtml(post.tag || "博客")}</span>${hasLinks ? "" : `<span class="post-source">${escapeHtml(sourceLabel)}</span>`}</div></div>${titleHtml}${post.summary ? `<p class="post-summary">${escapeHtml(post.summary)}</p>` : ""}${hasLinks ? readingLinks : `<span class="post-cta">阅读原文 ${isExternal ? "↗" : "→"}</span>`}</div>${thumbHtml}`;
-    const cls = `post-item ${hasThumb ? "" : "no-thumb"}`;
-    const cardHtml = hasLinks
-      ? `<article class="${cls} post-multi-platform">${inner}</article>`
-      : isExternal
-      ? `<a class="${cls}" href="${escapeHtml(post.url)}" target="_blank" rel="noopener noreferrer">${inner}</a>`
-      : `<article class="${cls}" data-post-id="${escapeHtml(post.id)}" tabindex="0">${inner}</article>`;
+
+    const target = isExternal ? ' target="_blank" rel="noopener noreferrer"' : "";
+    const titleHtml = `<h3 class="post-title"><a class="post-title-link" href="${escapeHtml(primaryUrl)}"${target}>${escapeHtml(post.title)}</a></h3>`;
+    const source = hasLinks && isExternal ? "" : `<span class="post-source">${escapeHtml(sourceLabel)}</span>`;
+    const summary = post.summary ? `<p class="post-summary">${escapeHtml(post.summary)}</p>` : "";
+    const action = readingLinks || `<span class="post-cta">阅读原文 ${isExternal ? "↗" : "→"}</span>`;
+    const cls = `post-item${hasThumb ? "" : " no-thumb"}${hasLinks ? " post-multi-platform" : ""}`;
+    const projectIds = escapeHtml((post.projects || []).join(" "));
+    const tags = tagsFor(post).map(tagLink).join("");
+    const cardHtml = `<article class="${cls}" data-post-id="${escapeHtml(post.id)}" data-projects="${projectIds}" data-date="${escapeHtml(post.date)}" data-source="${escapeHtml(sourceLabel)}"><div class="post-body"><div class="post-meta-row"><div class="post-tag-group">${tags}${source}</div></div>${titleHtml}${summary}${action}</div>${thumbHtml}</article>`;
     return `<div class="timeline-row"><div class="timeline-date-col"><span class="timeline-dot" aria-hidden="true"></span><span class="timeline-md">${escapeHtml(parts.md)}</span>${parts.year ? `<span class="timeline-year">${escapeHtml(parts.year)}</span>` : ""}</div>${cardHtml}</div>`;
   })
   .join("\n        ");
@@ -202,10 +189,10 @@ const postsHtml = posts
 function replaceSlot(html, slotName, content) {
   const re = new RegExp(`(<!-- SSR:${slotName} -->)[\\s\\S]*?(<!-- /SSR:${slotName} -->)`, "m");
   if (!re.test(html)) throw new Error(`Missing SSR slot: ${slotName}`);
-  return html.replace(re, `$1${content}$2`);
+  return html.replace(re, (_, start, end) => start + content + end);
 }
 
-let html = fs.readFileSync(INDEX_PATH, "utf8");
+html = html.replace(/(id="posts-count">)\d+ POSTS/, (_, start) => start + String(posts.length).padStart(2, "0") + " POSTS");
 html = replaceSlot(html, "HEADLINE", headlineHtml);
 html = replaceSlot(html, "BIO", bioHtml);
 html = replaceSlot(html, "LINKS", linksHtml + socialsHtml);

@@ -6,8 +6,7 @@
   const data = window.SITE_DATA || {
     profile: {},
     categories: [],
-    projects: [],
-    posts: []
+    projects: []
   };
 
   const state = {
@@ -36,8 +35,6 @@
     searchInput: document.getElementById("project-search"),
     resetFiltersBtn: document.getElementById("reset-filters-btn"),
     viewButtons: document.querySelectorAll(".view-btn"),
-    postsContainer: document.getElementById("posts-container"),
-    postsCount: document.getElementById("posts-count"),
     footerCopy: document.getElementById("footer-copy"),
     terminalOutput: document.getElementById("terminal-output"),
     terminalForm: document.getElementById("terminal-form"),
@@ -45,9 +42,6 @@
     detailModal: document.getElementById("detail-modal"),
     detailId: document.getElementById("detail-id"),
     detailBody: document.getElementById("detail-body"),
-    postModal: document.getElementById("post-modal"),
-    postModalMeta: document.getElementById("post-modal-meta"),
-    postModalBody: document.getElementById("post-modal-body"),
     qrModal: document.getElementById("qr-modal"),
     qrModalKicker: document.getElementById("qr-modal-kicker"),
     qrModalImg: document.getElementById("qr-modal-img"),
@@ -104,80 +98,6 @@
     els.toast.classList.add("is-visible");
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => els.toast.classList.remove("is-visible"), 2200);
-  }
-
-  function formatInline(text) {
-    return escapeHtml(text)
-      .replace(/`([^`]+)`/g, "<code>$1</code>")
-      .replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>")
-      .replace(/~~([^~]+)~~/g, "<del>$1</del>")
-      .replace(
-        /\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g,
-        '<a href="$2" target="_blank" rel="noopener noreferrer" style="color:var(--accent);text-decoration:underline">$1</a>'
-      );
-  }
-
-  function renderMarkdown(md) {
-    const lines = String(md || "").replace(/\r\n/g, "\n").split("\n");
-    const html = [];
-    let inCode = false;
-    let codeBuf = [];
-    let inList = false;
-
-    const closeList = () => {
-      if (inList) {
-        html.push("</ul>");
-        inList = false;
-      }
-    };
-
-    for (const rawLine of lines) {
-      const line = rawLine.trimEnd();
-      if (line.trim().startsWith("```")) {
-        closeList();
-        if (inCode) {
-          html.push(`<pre><code>${escapeHtml(codeBuf.join("\n"))}</code></pre>`);
-          codeBuf = [];
-          inCode = false;
-        } else {
-          inCode = true;
-        }
-        continue;
-      }
-      if (inCode) {
-        codeBuf.push(rawLine);
-        continue;
-      }
-      if (!line.trim()) {
-        closeList();
-        continue;
-      }
-      if (line.startsWith("### ")) {
-        closeList();
-        html.push(`<h3>${formatInline(line.slice(4))}</h3>`);
-      } else if (line.startsWith("## ")) {
-        closeList();
-        html.push(`<h2>${formatInline(line.slice(3))}</h2>`);
-      } else if (line.startsWith("> ")) {
-        closeList();
-        html.push(`<blockquote>${formatInline(line.slice(2))}</blockquote>`);
-      } else if (line.startsWith("- ") || line.startsWith("* ")) {
-        if (!inList) {
-          html.push("<ul>");
-          inList = true;
-        }
-        html.push(`<li>${formatInline(line.slice(2))}</li>`);
-      } else {
-        closeList();
-        html.push(`<p>${formatInline(line)}</p>`);
-      }
-    }
-
-    closeList();
-    if (inCode && codeBuf.length) {
-      html.push(`<pre><code>${escapeHtml(codeBuf.join("\n"))}</code></pre>`);
-    }
-    return html.join("");
   }
 
   /* ========================================================================
@@ -623,6 +543,11 @@
          }`
       : "";
 
+    const articles = getSortedPosts().filter(post => post.projects.includes(item.id));
+    const related = articles.map(post => {
+      const target = post.external ? ' target="_blank" rel="noopener noreferrer"' : "";
+      return `<a href="${escapeHtml(post.url)}"${target}>${escapeHtml(post.title)} ${post.external ? "↗" : "→"}</a>`;
+    }).join("");
     els.detailBody.innerHTML = `
       <h2 id="detail-title" class="detail-title">${escapeHtml(item.title)}</h2>
       <p class="detail-tagline">${escapeHtml(item.tagline)}</p>
@@ -633,6 +558,7 @@
       ${highlightsHtml}
       <h4 class="detail-subtitle mono">STACK</h4>
       <div class="stack-list">${stackHtml}</div>
+      ${related ? `<h4 class="detail-subtitle">相关文章</h4><div class="project-posts">${related}</div>` : ""}
       <div class="detail-links">${links.join("")}</div>
     `;
 
@@ -685,173 +611,22 @@
     els.detailModal.classList.remove("hidden");
   }
 
-  /* ========================================================================
-     博客时间线渲染
-     ======================================================================== */
+  // 直接使用预渲染时间线，确保控制台编号和页面的阅读入口始终一致。
   function getSortedPosts() {
-    return [...(data.posts || [])].sort((a, b) => dateKey(b).localeCompare(dateKey(a)));
-  }
-
-  function splitDateParts(dateStr) {
-    const m = String(dateStr || "").match(/^(\d{4})[-./](\d{2})[-./](\d{2})$/);
-    if (m) return { year: m[1], md: `${m[2]}.${m[3]}` };
-    return { year: "", md: dateStr || "--.--" };
-  }
-
-  function renderPosts() {
-    const posts = getSortedPosts();
-    if (els.postsCount) {
-      els.postsCount.textContent = `${String(posts.length).padStart(2, "0")} POSTS`;
-    }
-    if (!els.postsContainer) return;
-
-    els.postsContainer.innerHTML = posts
-      .map((post) => {
-        const isExternal = Boolean(post.url);
-        const hasThumb = Boolean(post.cover);
-        const hasLinks = Boolean(post.links?.length);
-        const primaryUrl = post.url || (hasLinks ? post.links[0].url : "");
-        const readingLinks = hasLinks
-          ? `<div class="post-reading-links" aria-label="选择阅读平台">${post.links
-              .map((link) => {
-                let host = "";
-                try {
-                  host = new URL(link.url).hostname;
-                } catch {
-                  // ignore
-                }
-                const platform =
-                  host === "mp.weixin.qq.com"
-                    ? "wechat"
-                    : host === "zhuanlan.zhihu.com" || host === "www.zhihu.com"
-                      ? "zhihu"
-                      : "";
-                const clsName = platform ? ` is-${platform}` : "";
-                const iconSvg = platform && SOCIAL_SVGS[platform] ? SOCIAL_SVGS[platform] : "";
-                return `<a class="post-platform-link${clsName}" href="${escapeHtml(link.url)}" target="_blank" rel="noopener noreferrer">${iconSvg}<span>${escapeHtml(link.label)}</span><span class="post-platform-arrow" aria-hidden="true">↗</span></a>`;
-              })
-              .join("")}</div>`
-          : "";
-        const sourceLabel = post.source || (isExternal ? "外链阅读" : "站内阅读");
-        const parts = splitDateParts(post.date);
-
-        const thumbHtml = hasThumb
-          ? `<div class="post-thumb">
-              <img src="${escapeHtml(post.cover)}" alt="${escapeHtml(post.title)}" loading="lazy" />
-            </div>`
-          : "";
-
-        const titleHtml =
-          hasLinks && primaryUrl
-            ? `<h3 class="post-title"><a class="post-title-link" href="${escapeHtml(primaryUrl)}" target="_blank" rel="noopener noreferrer">${escapeHtml(post.title)}</a></h3>`
-            : `<h3 class="post-title">${escapeHtml(post.title)}</h3>`;
-
-        const inner = `
-          <div class="post-body">
-            <div class="post-meta-row">
-              <div class="post-tag-group">
-                <span class="post-tag">${escapeHtml(post.tag || "博客")}</span>
-                ${hasLinks ? "" : `<span class="post-source">${escapeHtml(sourceLabel)}</span>`}
-              </div>
-            </div>
-            ${titleHtml}
-            ${post.summary ? `<p class="post-summary">${escapeHtml(post.summary)}</p>` : ""}
-            ${hasLinks ? readingLinks : `<span class="post-cta">阅读原文 ${isExternal ? "↗" : "→"}</span>`}
-          </div>
-          ${thumbHtml}
-        `;
-
-        const cls = `post-item ${hasThumb ? "" : "no-thumb"}`;
-        const cardHtml = hasLinks
-          ? `<article class="${cls} post-multi-platform">${inner}</article>`
-          : isExternal
-          ? `<a class="${cls}" href="${escapeHtml(post.url)}" target="_blank" rel="noopener noreferrer">${inner}</a>`
-          : `<article class="${cls}" data-post-id="${escapeHtml(post.id)}" tabindex="0">${inner}</article>`;
-
-        return `<div class="timeline-row">
-          <div class="timeline-date-col">
-            <span class="timeline-dot" aria-hidden="true"></span>
-            <span class="timeline-md">${escapeHtml(parts.md)}</span>
-            ${parts.year ? `<span class="timeline-year">${escapeHtml(parts.year)}</span>` : ""}
-          </div>
-          ${cardHtml}
-        </div>`;
-      })
-      .join("");
-
-    els.postsContainer.querySelectorAll("article.post-item[data-post-id]").forEach((el) => {
-      const open = () => openPostModal(el.dataset.postId, true);
-      el.addEventListener("click", open);
-      el.addEventListener("keydown", (e) => {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          open();
-        }
-      });
+    return Array.from(document.querySelectorAll("#posts-container [data-post-id]"), card => {
+      const link = card.querySelector(".post-title-link");
+      return {
+        id: card.dataset.postId, source: card.dataset.source, date: card.dataset.date,
+        projects: (card.dataset.projects || "").split(" "),
+        title: link.textContent, url: link.href, external: link.target === "_blank"
+      };
     });
-  }
-
-  function openPostModal(postId, pushHash = false) {
-    const post = (data.posts || []).find((p) => p.id === postId);
-    if (!post) return;
-
-    if (post.url) {
-      window.open(post.url, "_blank", "noopener,noreferrer");
-      return;
-    }
-
-    els.postModalMeta.textContent = `${post.tag || "BLOG"}${post.date ? ` // ${post.date}` : ""}`;
-    const coverHtml = post.cover
-      ? `<div class="post-cover-hero" id="post-cover-trigger" title="点击查看高清大图">
-           <img src="${escapeHtml(post.cover)}" alt="${escapeHtml(post.title)}" />
-           <span class="zoom-hint-badge">点击查看大图 ⤢</span>
-         </div>`
-      : "";
-    els.postModalBody.innerHTML = `
-      <h1 id="post-modal-title">${escapeHtml(post.title)}</h1>
-      ${post.summary ? `<p class="article-lead">${escapeHtml(post.summary)}</p>` : ""}
-      ${coverHtml}
-      <div class="article-content">${renderMarkdown(post.content)}</div>
-      <div class="detail-links">
-        <button type="button" class="btn-secondary" id="copy-post-link-btn">复制文章直链</button>
-      </div>
-    `;
-
-    const postCoverTrigger = document.getElementById("post-cover-trigger");
-    if (postCoverTrigger && post.cover) {
-      postCoverTrigger.addEventListener("click", () => {
-        openLightbox([{ src: post.cover, label: post.title }], 0, { isDark: true });
-      });
-    }
-
-    const copyPostBtn = document.getElementById("copy-post-link-btn");
-    if (copyPostBtn) {
-      copyPostBtn.addEventListener("click", async () => {
-        const base =
-          location.protocol === "http:" || location.protocol === "https:"
-            ? `${location.origin}${location.pathname}`
-            : "https://zyt0002.github.io/";
-        const shareUrl = `${base}#post/${post.id}`;
-        try {
-          await navigator.clipboard.writeText(shareUrl);
-          showToast(`已复制直链：#post/${post.id}`);
-        } catch {
-          showToast(shareUrl);
-        }
-      });
-    }
-
-    if (pushHash) safeReplaceUrl(`#post/${post.id}`);
-    els.postModal.classList.remove("hidden");
   }
 
   function closeModal(id) {
     const el = document.getElementById(id);
     if (el) el.classList.add("hidden");
-    if (
-      (id === "post-modal" && location.hash.startsWith("#post/")) ||
-      (id === "detail-modal" && location.hash.startsWith("#project/"))
-    ) {
+    if (id === "detail-modal" && location.hash.startsWith("#project/")) {
       safeReplaceUrl(location.pathname + location.search);
     }
   }
@@ -920,7 +695,8 @@
             ? posts[num - 1]
             : posts.find((p) => p.id.toLowerCase() === arg || p.title.toLowerCase().includes(arg));
         if (target) {
-          openPostModal(target.id, true);
+          if (target.external) window.open(target.url, "_blank", "noopener,noreferrer");
+          else location.assign(target.url);
           appendTerm(`已打开：${escapeHtml(target.title)}`, "ok");
         } else {
           appendTerm(`没找到 "${escapeHtml(arg)}"，输入 blog 看看编号。`, "accent");
@@ -958,7 +734,8 @@
     const hash = location.hash || "";
     if (hash.startsWith("#post/")) {
       const id = decodeURIComponent(hash.slice(6));
-      openPostModal(id, false);
+      const post = getSortedPosts().find(p => p.id === id);
+      if (post) location.replace(post.url);
     } else if (hash.startsWith("#project/")) {
       const key = decodeURIComponent(hash.slice(9));
       openProjectDetail(key, false);
@@ -1028,7 +805,7 @@
     document.querySelectorAll("[data-close]").forEach((btn) => {
       btn.addEventListener("click", () => closeModal(btn.dataset.close));
     });
-    [els.detailModal, els.postModal, els.qrModal].forEach((modal) => {
+    [els.detailModal, els.qrModal].forEach((modal) => {
       modal?.addEventListener("click", (e) => {
         if (e.target === modal) closeModal(modal.id);
       });
@@ -1072,7 +849,6 @@
       if (e.key === "Escape") {
         setMobileMenu(false);
         closeModal("detail-modal");
-        closeModal("post-modal");
         closeModal("qr-modal");
         return;
       }
@@ -1089,11 +865,11 @@
   }
 
   initTheme();
+  window.addEventListener("pageshow", event => { if (event.persisted) initTheme(); });
   startClock();
   renderProfile();
   renderCategories();
   renderProjects();
-  renderPosts();
   bindEvents();
   handleHashRoute();
 })();

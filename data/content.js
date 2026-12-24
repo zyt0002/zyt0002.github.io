@@ -1,7 +1,7 @@
 /**
  * ============================================================================
  *  CAESAR // 0002 — 站点内容配置
- *  单中文精简版：修改这一个文件即可更新个人简介、项目与博客。
+ *  个人简介、项目与外链文章。站内文章见 content/posts/。
  * ============================================================================
  */
 
@@ -12,20 +12,20 @@ window.SITE_DATA = {
     name: "Caesar",
     avatar: "assets/images/avatar.jpg",
     handle: "@zyt0002",
-    role: "AI enthusiast · Curious builder",
+    role: "LLM Engineer · Curious Builder",
     statusText: "VIBING ONLINE",
     location: "UTC+8",
     headline: "Hi, I’m Caesar.",
     bio: [
-      "AI enthusiast · Curious builder.",
-      "Curious about AI, human cognition, and the future.",
+      "LLM Engineer · Curious Builder.",
+      "Exploring AI's capabilities and limitations through the lens of evaluation.",
       "Building things, sharing ideas, and occasionally playing basketball."
     ],
     email: "lori8@vip.qq.com",
     metrics: [
       { label: "FOCUS", value: "LLM & Agent Evaluation" },
       { label: "STACK", value: "Python & AI Tools" },
-      { label: "MODE", value: "Build & Share" }
+      { label: "MODE", value: "Always Exploring" }
     ],
     links: [
       { label: "GitHub", url: "https://github.com/zyt0002", icon: "github" },
@@ -159,7 +159,7 @@ window.SITE_DATA = {
     }
   ],
 
-  // 4. 博客时间线（按发布日期倒序：填 url 外跳，填 content 站内 Markdown 弹窗阅读）
+  // 4. 外部文章。站内文章与其多平台链接维护在 content/posts/*.md。
   posts: [
     {
       id: "anthropic-agent-evals",
@@ -174,27 +174,6 @@ window.SITE_DATA = {
         { label: "公众号", url: "https://mp.weixin.qq.com/s/w1UiGUHDiQ58Y5pG7NreYA" },
         { label: "知乎", url: "https://zhuanlan.zhihu.com/p/2118611826543947843" }
       ]
-    },
-    {
-      id: "hello-world",
-      date: "2026-12-20",
-      title: "Hello World：终于有了自己的个人主页",
-      tag: "随笔",
-      source: "站内博客",
-      summary:
-        "汇总散落在各处的博客、文章与 Vibe 项目，记录一下，也聊聊模型越来越强之后对 idea 和 taste 的一点感受。",
-      cover: "assets/images/post-hello-world.jpg",
-      content: `
-终于有了自己的个人主页，虽然以前折腾过无数个主页，~~但这么正经的还是第一次~~。
-
-建立这个主页也是希望能够汇总自己散落在各处的博客、文章、Vibe 的项目等，记录一下，等老了慢慢欣赏（笑），不过后面应该会以公众号为主。
-
-最近越来越觉得，模型越来越强，从一个天马行空的想法到一个真正可以运行的东西，中间的距离被大大缩短了，idea 和 taste 会变得越来越重要，还有人判断方向的能力（尤其是看了 [xQc Vibe 做出可玩的游戏](https://www.bilibili.com/video/BV1TsUgz2ER4) 的视频后）。将来会怎么样谁也不清楚，至于现在，就多探索、多实践、多记录吧。
-
-> Anyway, hello world again!
-
-\`Vibed into existence with Antigravity.\`
-      `.trim()
     },
     {
       id: "terminal-bench-research-agent",
