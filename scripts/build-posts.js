@@ -152,11 +152,7 @@ function parsePost(source) {
 function adjacentCard(post, direction) {
   if (!post) return "";
   const label = direction === "prev" ? "← 上一篇" : "下一篇 →";
-  const image = post.cover
-    ? (post.cardCover
-      ? `<picture><source srcset="${esc(post.cardCover)}" type="image/webp"><img src="${esc(post.cover)}" alt="" loading="lazy" decoding="async"></picture>`
-      : `<img src="${esc(post.cover)}" alt="" loading="lazy" decoding="async">`)
-    : "";
+  const image = post.cover ? `<img src="${esc(post.cover)}" alt="" loading="lazy" decoding="async">` : "";
   return `<a rel="${direction}" href="${post.url}">${image}<span><small>${label}</small><strong>${esc(post.title)}</strong></span></a>`;
 }
 

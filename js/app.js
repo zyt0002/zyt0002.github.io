@@ -436,17 +436,9 @@
             : item.status === "LIVE"
               ? `<span class="media-badge">LIVE</span>`
               : "";
-        const thumbSrc =
-          item.cardCover ||
-          (item.cover && !/^https?:\/\//i.test(item.cover)
-            ? `assets/thumbs/${item.cover.replace(/^\/+/, "").replace(/\.[^./?#]+(?:[?#].*)?$/, "")}.webp`
-            : "");
-        const imgHtml = thumbSrc
-          ? `<picture><source srcset="${escapeHtml(thumbSrc)}" type="image/webp" /><img src="${escapeHtml(item.cover)}" alt="${escapeHtml(item.title)} 预览图" loading="lazy" decoding="async" /></picture>`
-          : `<img src="${escapeHtml(item.cover)}" alt="${escapeHtml(item.title)} 预览图" loading="lazy" decoding="async" />`;
         const mediaHtml = hasMedia
           ? `<div class="${mediaCls}">
-              ${imgHtml}
+              <img src="${escapeHtml(item.cover)}" alt="${escapeHtml(item.title)} 预览图" loading="lazy" decoding="async" />
               ${galleryBadge}
             </div>`
           : "";

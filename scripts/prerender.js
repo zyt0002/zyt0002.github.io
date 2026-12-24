@@ -124,7 +124,6 @@ function collectLocalCovers() {
 async function main() {
   const external = data.posts || [];
   const allCovers = [
-    ...projects.map((item) => item.cover),
     ...external.map((post) => post.cover),
     ...collectLocalCovers()
   ];
@@ -151,7 +150,7 @@ async function main() {
             ? `<span class="media-badge">LIVE</span>`
             : "";
       const mediaHtml = hasMedia
-        ? `<div class="${mediaCls}">${pictureImg(item.cover, `${item.title} 预览图`, item.cardCover)}${galleryBadge}</div>`
+        ? `<div class="${mediaCls}"><img src="${escapeHtml(item.cover)}" alt="${escapeHtml(item.title)} 预览图" loading="lazy" decoding="async" />${galleryBadge}</div>`
         : "";
       const directAction =
         item.demoUrl && item.status === "LIVE"

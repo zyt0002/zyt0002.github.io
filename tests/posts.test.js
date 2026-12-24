@@ -125,7 +125,7 @@ test("归档按年、月聚合，外链保留多平台入口且不计站内字�
   assert.doesNotMatch(years, /外部摘要/);
 });
 
-test("assets/thumbs 缩略图存在时自动生成 picture source", () => {
+test("assets/thumbs 缩略图仅用于文章预览映射，文章页保持原图", () => {
   assert.equal(
     thumbAsset("/content/posts/looking-back/cover.png"),
     "/assets/thumbs/content/posts/looking-back/cover.webp"
@@ -139,7 +139,8 @@ test("assets/thumbs 缩略图存在时自动生成 picture source", () => {
   assert.equal(post.cardCover, "/assets/thumbs/assets/images/post-hello-world.webp");
   const prev = parsePost(article("前文", "cover: /assets/images/post-hello-world.jpg").replace("sample", "previous"));
   const page = renderPage(template, post, "", prev);
-  assert.match(page, /<picture><source srcset="\/assets\/thumbs\/assets\/images\/post-hello-world\.webp" type="image\/webp">/);
+  assert.doesNotMatch(page, /assets\/thumbs/);
+  assert.match(page, /<img src="\/assets\/images\/post-hello-world\.jpg"/);
 });
 
 test("增量缩略图脚本仅向 assets/thumbs 生成小图并支持跳过与清理，保留原图不变", async () => {
