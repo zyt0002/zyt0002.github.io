@@ -163,6 +163,36 @@
     onSelect: null
   };
 
+  // 记录各原生 <dialog> 打开前的触发元素，关闭时恢复键盘焦点。
+  const dialogReturnFocus = new WeakMap();
+
+  function openDialog(dialog, triggerEl) {
+    if (!dialog) return;
+    const active = triggerEl || document.activeElement;
+    if (active && active !== document.body) {
+      dialogReturnFocus.set(dialog, active);
+    }
+    if (!dialog.open) {
+      dialog.showModal();
+    }
+    const focusTarget = dialog.querySelector("[data-autofocus], .icon-close, .lightbox-close, button, a[href], [tabindex]:not([tabindex='-1'])");
+    focusTarget?.focus();
+  }
+
+  function closeDialog(dialog) {
+    if (dialog && dialog.open) {
+      dialog.close();
+    }
+  }
+
+  function restoreDialogFocus(dialog) {
+    const prev = dialogReturnFocus.get(dialog);
+    dialogReturnFocus.delete(dialog);
+    if (prev && typeof prev.focus === "function" && prev.isConnected) {
+      prev.focus();
+    }
+  }
+
   function renderLightbox() {
     const cur = lightboxState.items[lightboxState.index];
     if (!cur || !els.lightboxImg) return;
@@ -187,7 +217,7 @@
     lightboxState.isDark = Boolean(options.isDark);
     lightboxState.onSelect = typeof options.onSelect === "function" ? options.onSelect : null;
     renderLightbox();
-    els.lightbox.classList.remove("hidden");
+    openDialog(els.lightbox, options.trigger);
   }
 
   function stepLightbox(delta) {
@@ -199,10 +229,10 @@
   }
 
   function closeLightbox() {
-    els.lightbox?.classList.add("hidden");
+    closeDialog(els.lightbox);
   }
 
-  function openQrModal(item) {
+  function openQrModal(item, triggerEl) {
     if (!els.qrModal) return;
     if (els.qrModalKicker) els.qrModalKicker.textContent = item.qrKicker || "WECHAT";
     if (els.qrModalImg && item.qrImage) {
@@ -211,7 +241,7 @@
     }
     if (els.qrModalTitle) els.qrModalTitle.textContent = item.qrTitle || item.label || "微信公众号";
     if (els.qrModalDesc) els.qrModalDesc.textContent = item.qrDesc || "微信扫一扫关注";
-    els.qrModal.classList.remove("hidden");
+    openDialog(els.qrModal, triggerEl);
   }
 
   function renderProfile() {
@@ -274,7 +304,7 @@
       els.heroLinks.querySelectorAll("button.social-icon-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
           const found = (p.socialIcons || []).find((s) => s.id === btn.dataset.social);
-          if (found) openQrModal(found);
+          if (found) openQrModal(found, btn);
         });
       });
     }
@@ -408,15 +438,17 @@
               : "";
         const mediaHtml = hasMedia
           ? `<div class="${mediaCls}">
-              <img src="${escapeHtml(item.cover)}" alt="${escapeHtml(item.title)} 预览图" loading="lazy" />
+              <img src="${escapeHtml(item.cover)}" alt="${escapeHtml(item.title)} 预览图" loading="lazy" decoding="async" />
               ${galleryBadge}
             </div>`
           : "";
 
         const directAction =
           item.demoUrl && item.status === "LIVE"
-            ? `<a class="card-direct-link" href="${escapeHtml(item.demoUrl)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()">直达 ↗</a>`
-            : `<span class="card-arrow">↗</span>`;
+            ? `<a class="card-direct-link" href="${escapeHtml(item.demoUrl)}" target="_blank" rel="noopener noreferrer">直达 ↗</a>`
+            : item.repoUrl
+              ? `<a class="card-arrow" href="${escapeHtml(item.repoUrl)}" target="_blank" rel="noopener noreferrer" aria-label="访问 ${escapeHtml(item.title)} 仓库">↗</a>`
+              : `<span class="card-arrow" aria-hidden="true">↗</span>`;
 
         return `<article class="project-card ${hasMedia ? "" : "no-media"}" data-project-id="${escapeHtml(item.id)}" style="--card-accent:${escapeHtml(item.accent || "#FF4D1A")}; animation-delay:${idx * 45}ms" tabindex="0">
           <div class="card-content">
@@ -445,9 +477,13 @@
       .join("");
 
     els.projectsContainer.querySelectorAll(".project-card").forEach((card) => {
-      const open = () => openProjectDetail(card.dataset.projectId);
-      card.addEventListener("click", open);
+      const open = () => openProjectDetail(card.dataset.projectId, true, card);
+      card.addEventListener("click", (e) => {
+        if (e.target.closest("a, button")) return;
+        open();
+      });
       card.addEventListener("keydown", (e) => {
+        if (e.target !== card) return;
         if (e.key === "Enter" || e.key === " ") {
           e.preventDefault();
           open();
@@ -476,7 +512,7 @@
     );
   }
 
-  function openProjectDetail(projectKey, pushHash = true) {
+  function openProjectDetail(projectKey, pushHash = true, triggerEl = null) {
     const item = findProjectByKey(projectKey);
     if (!item) return;
 
@@ -523,7 +559,7 @@
     const heroImgCls = item.coverFit === "contain" ? "detail-hero-img" : "detail-hero-img is-cover";
     const thumbCoverCls = item.coverFit === "contain" ? "" : "is-cover";
     const galleryHtml = galleryList.length
-      ? `<div class="${heroImgCls}" id="detail-hero-trigger" title="点击查看高清大图">
+      ? `<div class="${heroImgCls}" id="detail-hero-trigger" role="button" tabindex="0" aria-label="点击查看高清大图" title="点击查看高清大图">
            <img id="detail-main-preview" src="${escapeHtml(galleryList[0].src)}" alt="${escapeHtml(galleryList[0].label || item.title)}" />
            <span class="zoom-hint-badge">点击查看大图 ⤢</span>
          </div>
@@ -582,11 +618,19 @@
     });
 
     if (heroTrigger && galleryList.length) {
-      heroTrigger.addEventListener("click", () => {
+      const openCurrentZoom = () => {
         openLightbox(galleryList, activeGalleryIdx, {
           isDark: item.coverFit !== "contain",
-          onSelect: selectGalleryIndex
+          onSelect: selectGalleryIndex,
+          trigger: heroTrigger
         });
+      };
+      heroTrigger.addEventListener("click", openCurrentZoom);
+      heroTrigger.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          openCurrentZoom();
+        }
       });
     }
 
@@ -608,7 +652,7 @@
     }
 
     if (pushHash) safeReplaceUrl(`#project/${slug}`);
-    els.detailModal.classList.remove("hidden");
+    openDialog(els.detailModal, triggerEl);
   }
 
   // 直接使用预渲染时间线，确保控制台编号和页面的阅读入口始终一致。
@@ -625,9 +669,10 @@
 
   function closeModal(id) {
     const el = document.getElementById(id);
-    if (el) el.classList.add("hidden");
-    if (id === "detail-modal" && location.hash.startsWith("#project/")) {
-      safeReplaceUrl(location.pathname + location.search);
+    if (el && typeof el.close === "function") {
+      if (el.open) el.close();
+    } else if (el) {
+      el.classList.add("hidden");
     }
   }
 
@@ -805,9 +850,16 @@
     document.querySelectorAll("[data-close]").forEach((btn) => {
       btn.addEventListener("click", () => closeModal(btn.dataset.close));
     });
+
     [els.detailModal, els.qrModal].forEach((modal) => {
       modal?.addEventListener("click", (e) => {
-        if (e.target === modal) closeModal(modal.id);
+        if (e.target === modal) closeDialog(modal);
+      });
+      modal?.addEventListener("close", () => {
+        if (modal === els.detailModal && location.hash.startsWith("#project/")) {
+          safeReplaceUrl(location.pathname + location.search);
+        }
+        restoreDialogFocus(modal);
       });
     });
 
@@ -823,33 +875,28 @@
     els.lightbox?.addEventListener("click", (e) => {
       if (e.target === els.lightbox) closeLightbox();
     });
+    els.lightbox?.addEventListener("close", () => {
+      restoreDialogFocus(els.lightbox);
+    });
+    els.lightbox?.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        stepLightbox(-1);
+      } else if (e.key === "ArrowRight") {
+        e.preventDefault();
+        stepLightbox(1);
+      }
+    });
 
     document.addEventListener("keydown", (e) => {
       const tag = (e.target && e.target.tagName) || "";
       const typing = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
 
-      const lightboxOpen = els.lightbox && !els.lightbox.classList.contains("hidden");
-      if (lightboxOpen) {
-        if (e.key === "Escape") {
-          closeLightbox();
-          return;
-        }
-        if (e.key === "ArrowLeft") {
-          e.preventDefault();
-          stepLightbox(-1);
-          return;
-        }
-        if (e.key === "ArrowRight") {
-          e.preventDefault();
-          stepLightbox(1);
-          return;
-        }
-      }
+      // 有原生 <dialog> 打开时交由弹层自身处理 Esc 和焦点，避免全局快捷键穿透。
+      if (document.querySelector("dialog[open]")) return;
 
       if (e.key === "Escape") {
         setMobileMenu(false);
-        closeModal("detail-modal");
-        closeModal("qr-modal");
         return;
       }
 

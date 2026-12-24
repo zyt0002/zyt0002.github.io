@@ -5,6 +5,7 @@ const MarkdownIt = require("markdown-it");
 const katex = require("@vscode/markdown-it-katex").default;
 const footnote = require("markdown-it-footnote");
 const { tagLink } = require("./archive");
+const { thumbAsset } = require("./optimize-images");
 const hljs = require("highlight.js");
 const { imageSize } = require("image-size");
 
@@ -138,18 +139,20 @@ function parsePost(source) {
   }
   if (!match[2].trim()) throw new Error("正文为空");
   const body = renderBody(match[2]);
+  const resolvedCover = cover ? asset(cover).url : body.firstImage;
   return {
     ...body, title, date: published.day, published, modified,
     id: slug, url: `/posts/${slug}/`, local: true, tags: [...new Set(tags)], projects: [...new Set(projects)],
     hasCover: Boolean(cover),
-    links, summary: summary || body.summary || title, cover: cover ? asset(cover).url : body.firstImage
+    links, summary: summary || body.summary || title, cover: resolvedCover,
+    cardCover: thumbAsset(resolvedCover)
   };
 }
 
 function adjacentCard(post, direction) {
   if (!post) return "";
   const label = direction === "prev" ? "← 上一篇" : "下一篇 →";
-  const image = post.cover ? `<img src="${esc(post.cover)}" alt="" loading="lazy">` : "";
+  const image = post.cover ? `<img src="${esc(post.cover)}" alt="" loading="lazy" decoding="async">` : "";
   return `<a rel="${direction}" href="${post.url}">${image}<span><small>${label}</small><strong>${esc(post.title)}</strong></span></a>`;
 }
 
@@ -245,4 +248,4 @@ function buildPosts(home, external, projects) {
   return posts;
 }
 
-module.exports = { buildPosts, parsePost, renderPage };
+module.exports = { buildPosts, parsePost, renderPage, thumbAsset };
