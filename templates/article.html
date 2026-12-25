@@ -31,30 +31,56 @@
     href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="/css/style.css?v=20261225b">
-  <link rel="stylesheet" href="/css/article.css?v=20261225b">
+  <link rel="stylesheet" href="/css/style.css?v=20261225g">
+  <link rel="stylesheet" href="/css/article.css?v=20261225g">
+  <link rel="stylesheet" href="/css/article-extras.css?v=20261225g">
 {{math}}
-  <script defer src="/js/reader-theme.js?v=20261225b"></script>
-  <script defer src="/js/article.js?v=20261225b"></script>
+  <script defer src="/js/reader-theme.js?v=20261225g"></script>
+  <script defer src="/js/article.js?v=20261225g"></script>
+  <script defer src="/js/umami-views.js?v=20261225g"></script>
+  <script defer src="/js/comments.js?v=20261225g"></script>
   {{analytics}}
 </head>
 <body id="top">
   <header class="topbar">
     <div class="topbar-inner">
       <a href="/" class="brand" aria-label="Caesar 主页">
-        <span class="brand-dot" aria-hidden="true"></span>Caesar
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span class="brand-text">Caesar</span>
       </a>
-      <nav class="site-nav" aria-label="主导航">
-        <a href="/">Home</a>
+      <nav class="nav-links" aria-label="主导航">
         <a href="/#blog" aria-current="location">Blog</a>
+        <a href="/#projects">Project</a>
         <a href="/archive/">Archive</a>
+        <a href="/stats/">Stats</a>
+        <a href="/#terminal">Console</a>
       </nav>
-      <div id="reading" class="mono" hidden><span>READING </span><b>0%</b></div>
-      <button class="theme-switch" id="theme-toggle" type="button" aria-label="切换明暗主题" title="切换明暗主题 (T)">
-        <span class="switch-track"><span class="switch-thumb"></span></span>
-        <span class="switch-label mono" id="theme-label">DAY</span>
-      </button>
+      <div class="topbar-actions">
+        <div id="reading" class="mono" hidden><span>READING </span><b>0%</b></div>
+        <button class="theme-switch" id="theme-toggle" type="button" aria-label="切换明暗主题" title="切换明暗主题 (T)">
+          <span class="switch-track"><span class="switch-thumb"></span></span>
+          <span class="switch-label mono" id="theme-label">DAY</span>
+        </button>
+        <button type="button" class="menu-toggle" id="menu-toggle" aria-label="展开导航菜单" aria-expanded="false" aria-controls="mobile-nav">
+          <span class="menu-bars" aria-hidden="true"><span></span><span></span><span></span></span>
+        </button>
+      </div>
     </div>
+    <nav class="mobile-nav hidden" id="mobile-nav" aria-label="移动端导航">
+      <div class="mobile-nav-inner">
+        <a href="/#blog" aria-current="location"><span class="mono nav-num">01</span><span>Blog</span></a>
+        <a href="/#projects"><span class="mono nav-num">02</span><span>Project</span></a>
+        <a href="/archive/">
+          <svg class="nav-num" width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 3h16v4H2zM4 7v10h12V7M8 10h4"/></svg>
+          <span>Archive</span>
+        </a>
+        <a href="/stats/">
+          <svg class="nav-num" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3 13V9.5M8 13V5M13 13V2.5"/></svg>
+          <span>Stats</span>
+        </a>
+        <a href="/#terminal"><span class="mono nav-num">03</span><span>Console</span></a>
+      </div>
+    </nav>
     <div id="progress" aria-hidden="true"></div>
   </header>
   <main>
@@ -62,7 +88,7 @@
       <header class="article-header">
         <div class="article-actions">
           <a class="back" href="/#blog">
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>
             返回文章列表
           </a>
           <div class="article-tags">{{tags}}{{links}}</div>
@@ -79,6 +105,7 @@
 {{updated}}
             <span>{{wordCount}} 字</span>
             <span>{{minutes}} 分钟阅读</span>
+            <span id="page-views" hidden></span>
           </div>
         </div>
 {{hero}}
@@ -88,11 +115,20 @@
 {{body}}
       </div>
 {{related}}
+{{copyright}}
       <footer class="article-footer">
         <a href="#top">回到顶部 ↑</a>
         <button type="button" id="share" hidden>复制文章链接</button>
       </footer>
 {{adjacent}}
+      <section class="article-comments" id="comments" aria-labelledby="comments-heading">
+        <header class="comments-header">
+          <p class="comments-kicker mono">// COMMENTS</p>
+          <h2 class="comments-title" id="comments-heading">评论与交流</h2>
+          <p class="comments-desc">基于 GitHub Discussions，支持 Markdown 与数学公式，欢迎留言探讨。</p>
+        </header>
+        <div id="giscus-thread" class="giscus-thread"></div>
+      </section>
       <nav class="end-nav"><a href="/#blog">← 返回文章列表</a><a href="/archive/">文章归档 →</a></nav>
     </article>
   </main>

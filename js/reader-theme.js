@@ -17,7 +17,36 @@
     showTheme();
   });
 
+  const menuToggle = document.querySelector("#menu-toggle");
+  const mobileNav = document.querySelector("#mobile-nav");
+  function setMobileMenu(open) {
+    if (!menuToggle || !mobileNav) return;
+    menuToggle.classList.toggle("is-open", open);
+    menuToggle.setAttribute("aria-expanded", String(open));
+    mobileNav.classList.toggle("hidden", !open);
+  }
+  menuToggle?.addEventListener("click", event => {
+    event.stopPropagation();
+    setMobileMenu(mobileNav.classList.contains("hidden"));
+  });
+  mobileNav?.querySelectorAll("a").forEach(link => {
+    link.addEventListener("click", () => setMobileMenu(false));
+  });
+  document.addEventListener("click", event => {
+    if (!mobileNav || mobileNav.classList.contains("hidden")) return;
+    if (!mobileNav.contains(event.target) && !menuToggle?.contains(event.target)) {
+      setMobileMenu(false);
+    }
+  });
+  window.addEventListener("resize", () => {
+    if (window.innerWidth > 820) setMobileMenu(false);
+  });
+
   window.addEventListener("keydown", event => {
+    if (event.key === "Escape") {
+      setMobileMenu(false);
+      return;
+    }
     if (
       !document.querySelector("dialog[open]") &&
       !event.target?.closest?.("input, textarea, select, [contenteditable]") &&

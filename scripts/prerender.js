@@ -1,10 +1,13 @@
-// npm run build：先增量生成卡片缩略图，再构建文章、归档并预渲染 index.html。
-const { buildPosts, parsePost, thumbAsset } = require("./build-posts");
+// npm run build：先增量生成卡片缩略图与原创图水印，再构建文章、归档、统计页并预渲染 index.html。
+const { buildPosts, collectWatermarkTargets, parsePost, thumbAsset } = require("./build-posts");
 const { buildArchive, tagsFor, tagLink } = require("./archive");
+const { buildStats } = require("./stats");
 const { generateCardThumbs } = require("./optimize-images");
+const { generateWatermarks } = require("./watermark");
 const fs = require("fs");
 const path = require("path");
 const vm = require("vm");
+const YAML = require("yaml");
 
 const ROOT = path.resolve(__dirname, "..");
 const CONTENT_PATH = path.join(ROOT, "data", "content.js");
@@ -121,15 +124,66 @@ function collectLocalCovers() {
     .filter(Boolean);
 }
 
+function readLocalPinMeta() {
+  const postsDir = path.join(ROOT, "content", "posts");
+  const metaMap = new Map();
+  if (!fs.existsSync(postsDir)) return metaMap;
+  for (const file of fs.readdirSync(postsDir).filter((f) => f.endsWith(".md"))) {
+    const raw = fs.readFileSync(path.join(postsDir, file), "utf8").replace(/^\uFEFF/, "").replace(/\r\n/g, "\n");
+    const m = raw.match(/^---\n([\s\S]*?)\n---\n/);
+    if (!m) continue;
+    try {
+      const fm = YAML.parse(m[1]) || {};
+      if (fm.slug) {
+        metaMap.set(fm.slug, {
+          featured: Boolean(fm.featured),
+          pinned: fm.pinned ?? false,
+          pinOrder: fm.pinOrder
+        });
+      }
+    } catch {
+      // ignore invalid yaml here; parsePost validates strictly
+    }
+  }
+  return metaMap;
+}
+
+function loadLocalPostsOnly() {
+  const postsDir = path.join(ROOT, "content", "posts");
+  if (!fs.existsSync(postsDir)) return [];
+  return fs
+    .readdirSync(postsDir)
+    .filter((file) => file.endsWith(".md"))
+    .sort()
+    .map((file) => parsePost(fs.readFileSync(path.join(postsDir, file), "utf8")));
+}
+
+function isPinnedPost(post) {
+  return Boolean(post && (post.featured || post.pinned));
+}
+
+function pinSortOrder(post) {
+  if (typeof post?.pinOrder === "number" && Number.isFinite(post.pinOrder)) return post.pinOrder;
+  if (typeof post?.pinned === "number" && Number.isFinite(post.pinned)) return post.pinned;
+  return Infinity;
+}
+
 async function main() {
+  const indexOnly = process.argv.includes("--index-only");
   const external = data.posts || [];
-  const allCovers = [
-    ...external.map((post) => post.cover),
-    ...collectLocalCovers()
-  ];
-  const thumbs = await generateCardThumbs(allCovers);
-  if (thumbs.generated || thumbs.removed) {
-    console.log(`Thumbs updated: +${thumbs.generated} / -${thumbs.removed} (skipped ${thumbs.skipped})`);
+  if (!indexOnly) {
+    const allCovers = [
+      ...external.map((post) => post.cover),
+      ...collectLocalCovers()
+    ];
+    const thumbs = await generateCardThumbs(allCovers);
+    if (thumbs.generated || thumbs.removed) {
+      console.log(`Thumbs updated: +${thumbs.generated} / -${thumbs.removed} (skipped ${thumbs.skipped})`);
+    }
+    const watermarks = await generateWatermarks(collectWatermarkTargets());
+    if (watermarks.generated || watermarks.removed) {
+      console.log(`Watermarks updated: +${watermarks.generated} / -${watermarks.removed} (skipped ${watermarks.skipped})`);
+    }
   }
 
   // 6. Projects
@@ -163,12 +217,22 @@ async function main() {
     })
     .join("\n        ");
 
-  // 7. Posts（首页：1 篇精选 + 最近 3 篇统一语义卡片结构，支持多套紧凑图文布局变体；完整归档在 /archive/）
+  // 7. Posts（首页：桌面三列置顶 / 移动端统一紧凑置顶 + 最新文章小图卡；完整归档在 /archive/）
   let html = fs.readFileSync(INDEX_PATH, "utf8");
-  const posts = [...buildPosts(html, external, projects), ...external].sort((a, b) => dateKey(b).localeCompare(dateKey(a)));
-  buildArchive(posts, html);
+  const localPosts = indexOnly ? loadLocalPostsOnly() : buildPosts(html, external, projects);
+  const localPinMeta = readLocalPinMeta();
+  const posts = [...localPosts, ...external]
+    .map((post) => {
+      const extra = post.local ? localPinMeta.get(post.id) : null;
+      return extra ? { ...post, ...extra } : post;
+    })
+    .sort((a, b) => dateKey(b).localeCompare(dateKey(a)));
+  if (!indexOnly) {
+    buildArchive(posts, html);
+    buildStats(posts, html);
+  }
 
-  function renderCardActions(post) {
+  function renderCardActions(post, isPinned = false) {
     const isExternal = !post.local;
     if (post.links?.length) {
       const localPill = post.local
@@ -195,13 +259,14 @@ async function main() {
         .join("");
       return `<div class="bcard-actions" aria-label="选择阅读平台">${localPill}${extPills}</div>`;
     }
-    const readLabel = isExternal ? (post.source || "外链全文") : "站内全文";
+    const readLabel = isExternal ? (post.source || "外链") : (isPinned ? "站内全文" : "站内");
     const arrow = isExternal ? "↗" : "→";
     return `<div class="bcard-actions"><span class="bcard-read-hint">${escapeHtml(readLabel)} <span class="bcard-read-arrow mono" aria-hidden="true">${arrow}</span></span></div>`;
   }
 
-  function renderBlogCard(post, isFeatured = false) {
+  function renderBlogCard(post, role = "recent") {
     if (!post) return "";
+    const isPinned = role === "featured" || role === "pinned-sub";
     const isExternal = !post.local;
     const hasThumb = Boolean(post.cover);
     const hasLinks = Boolean(post.links?.length);
@@ -212,33 +277,71 @@ async function main() {
     const inlineDate = parts.year ? `${parts.year}.${parts.md}` : (post.date || "");
     const projectIds = escapeHtml((post.projects || []).join(" "));
     const tagsHtml = tagsFor(post).map(tagLink).join("");
-    const pinHtml = isFeatured ? `<span class="bcard-pin">★ 精选</span>` : "";
+    const pinHtml = isPinned ? `<span class="bcard-pin">★ 置顶</span>` : "";
     const summaryHtml = post.summary ? `<p class="bcard-summary">${escapeHtml(post.summary)}</p>` : "";
-    const actionsHtml = renderCardActions(post);
+    const actionsHtml = renderCardActions(post, isPinned);
     const thumbHtml = hasThumb
       ? `<div class="bcard-thumb"><a class="bcard-thumb-link" href="${escapeHtml(primaryUrl)}"${target} tabindex="-1" aria-hidden="true">${pictureImg(post.cover, post.title, post.cardCover)}</a></div>`
       : "";
     const cls = [
       "bcard",
-      isFeatured ? "is-featured" : "is-recent",
+      isPinned ? "is-pinned" : "is-recent",
+      role === "featured" ? "is-featured" : "",
+      role === "pinned-sub" ? "is-pinned-sub" : "",
       hasThumb ? "has-thumb" : "no-thumb",
       hasLinks ? "post-multi-platform" : "is-single-source"
-    ].join(" ");
+    ]
+      .filter(Boolean)
+      .join(" ");
 
-    return `<article class="${cls}" data-post-id="${escapeHtml(post.id)}" data-projects="${projectIds}" data-date="${escapeHtml(post.date)}" data-source="${escapeHtml(sourceLabel)}"><time class="bcard-date mono" datetime="${escapeHtml(post.date)}"><span class="bcard-date-md">${escapeHtml(parts.md)}</span>${parts.year ? `<span class="bcard-date-year">${escapeHtml(parts.year)}</span>` : ""}</time><div class="bcard-body"><div class="bcard-meta">${pinHtml}<time class="bcard-meta-date mono" datetime="${escapeHtml(post.date)}">${escapeHtml(inlineDate)}</time></div><h3 class="bcard-title"><a class="post-title-link" href="${escapeHtml(primaryUrl)}"${target}>${escapeHtml(post.title)}</a></h3>${summaryHtml}<div class="bcard-foot">${tagsHtml ? `<div class="bcard-tags">${tagsHtml}</div>` : ""}${actionsHtml}</div></div>${thumbHtml}</article>`;
+    return `<article class="${cls}" data-post-id="${escapeHtml(post.id)}" data-projects="${projectIds}" data-date="${escapeHtml(post.date)}" data-source="${escapeHtml(sourceLabel)}"><time class="bcard-date mono" datetime="${escapeHtml(post.date)}"><span class="bcard-date-md">${escapeHtml(parts.md)}</span>${parts.year ? `<span class="bcard-date-year">${escapeHtml(parts.year)}</span>` : ""}</time><div class="bcard-main"><div class="bcard-body"><div class="bcard-meta">${pinHtml}<time class="bcard-meta-date mono" datetime="${escapeHtml(post.date)}">${escapeHtml(inlineDate)}</time></div><h3 class="bcard-title"><a class="post-title-link" href="${escapeHtml(primaryUrl)}"${target}>${escapeHtml(post.title)}</a></h3>${summaryHtml}<div class="bcard-foot">${tagsHtml ? `<div class="bcard-tags">${tagsHtml}</div>` : ""}${actionsHtml}</div></div>${thumbHtml}</div></article>`;
   }
 
-  const featuredPost = posts.find((post) => post.featured) || posts[0];
-  const recentPosts = posts.filter((post) => post !== featuredPost).slice(0, 3);
-  const feedCardsHtml = [
-    renderBlogCard(featuredPost, true),
-    ...recentPosts.map((post) => renderBlogCard(post, false))
-  ]
+  let pinnedPosts = posts
+    .filter(isPinnedPost)
+    .sort((a, b) => {
+      const oa = pinSortOrder(a);
+      const ob = pinSortOrder(b);
+      if (oa !== ob) return oa - ob;
+      return dateKey(b).localeCompare(dateKey(a));
+    })
+    .slice(0, 3);
+  if (pinnedPosts.length === 0 && posts.length > 0) {
+    pinnedPosts = [posts[0]];
+  }
+  const pinnedIds = new Set(pinnedPosts.map((post) => post.id));
+  const recentPosts = posts.filter((post) => !pinnedIds.has(post.id)).slice(0, 3);
+
+  const pinnedCardsHtml = pinnedPosts
+    .map((post, idx) => renderBlogCard(post, idx === 0 ? "featured" : "pinned-sub"))
     .filter(Boolean)
-    .join("\n          ");
+    .join("\n            ");
+  const recentCardsHtml = recentPosts
+    .map((post) => renderBlogCard(post, "recent"))
+    .filter(Boolean)
+    .join("\n              ");
+
+  const pinnedSectionHtml = pinnedCardsHtml
+    ? `<div class="blog-pinned-grid" data-count="${pinnedPosts.length}">\n            ${pinnedCardsHtml}\n          </div>`
+    : "";
+  const recentSectionHtml = recentCardsHtml
+    ? `<div class="blog-recent-section" id="blog-recent-section">
+            <div class="blog-recent-head">
+              <div class="blog-recent-heading">
+                <span class="blog-recent-mark" aria-hidden="true"></span>
+                <h3 class="blog-recent-title">最新文章</h3>
+                <span class="blog-recent-kicker mono">RECENT</span>
+              </div>
+            </div>
+            <div class="blog-recent-list">
+              ${recentCardsHtml}
+            </div>
+          </div>`
+    : "";
+
   const totalPostsLabel = String(posts.length).padStart(2, "0");
-  const postsHtml = feedCardsHtml
-    ? `<div class="blog-feed">\n          ${feedCardsHtml}\n        </div>\n        <div class="blog-feed-foot"><a class="blog-all-link" href="/archive/">浏览全部 ${totalPostsLabel} 篇文章归档 <span aria-hidden="true">→</span></a></div>`
+  const postsHtml = (pinnedSectionHtml || recentSectionHtml)
+    ? `<div class="blog-feed" id="blog-feed" data-pinned-count="${pinnedPosts.length}">\n          ${pinnedSectionHtml}${recentSectionHtml ? `\n          ${recentSectionHtml}` : ""}\n        </div>\n        <div class="blog-feed-foot"><a class="blog-all-link" href="/archive/">浏览全部 ${totalPostsLabel} 篇文章归档 <span aria-hidden="true">→</span></a></div>`
     : "";
 
   function replaceSlot(sourceHtml, slotName, content) {

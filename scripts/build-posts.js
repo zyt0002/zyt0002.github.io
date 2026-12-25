@@ -6,6 +6,7 @@ const katex = require("@vscode/markdown-it-katex").default;
 const footnote = require("markdown-it-footnote");
 const { tagLink } = require("./archive");
 const { thumbAsset } = require("./optimize-images");
+const { isNonTechTags, shouldWatermark, watermarkAsset } = require("./watermark");
 const hljs = require("highlight.js");
 const { imageSize } = require("image-size");
 
@@ -25,29 +26,47 @@ const md = new MarkdownIt({
 }).use(katex, { trust: false, throwOnError: false }).use(footnote);
 md.renderer.rules.footnote_block_open = () =>
   '<section class="footnotes" aria-label="脚注与参考文献"><h2>脚注与参考文献</h2><ol class="footnotes-list">\n';
+md.renderer.rules.footnote_anchor = (tokens, idx, options, env, slf) => {
+  const meta = tokens[idx].meta || {};
+  const entry = env?.footnotes?.list?.[meta.id];
+  const count = entry?.count > 0 ? entry.count : 1;
+  const subId = meta.subId || 0;
+  const baseId = slf.rules.footnote_anchor_name(tokens, idx, options, env, slf);
+  if (count > 3) {
+    if (subId > 0) return "";
+    const label = `返回正文首次引用处（全文共引用 ${count} 处）`;
+    return ` <a href="#fnref${baseId}" class="footnote-backref footnote-backref-grouped" title="${label}" aria-label="${label}">↩<span class="fn-ref-count mono">×${count}</span></a>`;
+  }
+  const id = subId > 0 ? `${baseId}:${subId}` : baseId;
+  const label = count > 1 ? `返回正文第 ${subId + 1} 处引用` : "返回正文引用处";
+  const suffix = count > 1 ? `<sup class="fn-ref-idx mono">${subId + 1}</sup>` : "";
+  return ` <a href="#fnref${id}" class="footnote-backref" title="${label}" aria-label="${label}">↩${suffix}</a>`;
+};
 const esc = md.utils.escapeHtml;
 
-function asset(src) {
+function asset(src, root = ROOT) {
   if (/^https?:\/\//i.test(src)) return { url: new URL(src).href };
+  const resolvedRoot = path.resolve(root);
   const url = new URL(src, SITE + "/content/posts/");
-  const file = path.resolve(ROOT, "." + decodeURIComponent(url.pathname));
-  if (url.origin !== SITE || !file.startsWith(ROOT + path.sep) || !fs.statSync(file, { throwIfNoEntry: false })?.isFile()) {
+  const file = path.resolve(resolvedRoot, "." + decodeURIComponent(url.pathname));
+  if (url.origin !== SITE || !file.startsWith(resolvedRoot + path.sep) || !fs.statSync(file, { throwIfNoEntry: false })?.isFile()) {
     throw new Error("图片不存在或路径无效：" + src);
   }
   return { url: url.pathname + url.search + url.hash, ...imageSize(fs.readFileSync(file)) };
 }
 
 function plain(inline) {
-  return inline.children.map(t => t.type === "softbreak" ? " " : t.content).join("").trim();
+  return (inline.children || []).map(t => t.type === "softbreak" ? " " : t.content).join("").trim();
 }
 
-function renderBody(body) {
+function renderBody(body, { watermarkEnabled = true, watermarkExclude = [], root = ROOT } = {}) {
   const env = {};
   const tokens = md.parse(body, env);
   const headings = [];
   let subheading = 0;
   let inNotes = false;
   const paragraphs = [];
+  const watermarkTargets = [];
   let firstImage;
   for (const [i, token] of tokens.entries()) {
     if (token.type === "footnote_block_open") inNotes = true;
@@ -64,9 +83,16 @@ function renderBody(body) {
     }
     const images = token.children.filter(t => t.type === "image");
     for (const image of images) {
-      const { url, width, height } = asset(image.attrGet("src"));
+      const { url, width, height } = asset(image.attrGet("src"), root);
+      const alt = image.content || plain(image);
       firstImage ||= url;
-      image.attrSet("src", url);
+      let renderUrl = url;
+      if (shouldWatermark(url, alt, watermarkExclude, { enabled: watermarkEnabled })) {
+        watermarkTargets.push({ src: url, alt });
+        const wmUrl = watermarkAsset(url, { root });
+        if (wmUrl) renderUrl = wmUrl;
+      }
+      image.attrSet("src", renderUrl);
       image.attrSet("loading", "lazy");
       image.attrSet("decoding", "async");
       if (width && height) {
@@ -101,7 +127,7 @@ function renderBody(body) {
   const excerpt = paragraphs.find(p => p.length >= 30) || paragraphs[0] || "";
   const summary = excerpt.length > 110 ? excerpt.slice(0, 110) + "…" : excerpt;
   const html = md.renderer.render(tokens, md.options, env);
-  return { html, summary, firstImage, minutes, units, toc };
+  return { html, summary, firstImage, minutes, units, toc, watermarkTargets };
 }
 
 // 本站使用北京时间。仅有日期的历史记录保留原有精度。
@@ -119,10 +145,13 @@ function timestamp(value) {
   };
 }
 
-function parsePost(source) {
+function parsePost(source, { root = ROOT } = {}) {
   const match = source.replace(/^\uFEFF/, "").replace(/\r\n/g, "\n").match(/^---\n([\s\S]*?)\n---\n([\s\S]+)$/);
   if (!match) throw new Error("缺少 YAML 元数据或正文");
-  const { title, date, updated, slug, featured = false, tags = [], projects = [], summary, cover, links = [] } = YAML.parse(match[1]);
+  const {
+    title, date, updated, slug, featured = false, tags = [], projects = [],
+    summary, cover, links = [], watermark, watermarkExclude = []
+  } = YAML.parse(match[1]);
   if (typeof title !== "string" || !title.trim() || typeof slug !== "string" ||
       !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) throw new Error("请检查 title 和 slug");
   const published = timestamp(date);
@@ -137,16 +166,24 @@ function parsePost(source) {
       !Array.isArray(links) || !links.every(l => l && typeof l.label === "string" && /^https?:\/\//i.test(l.url) && URL.canParse(l.url))) {
     throw new Error("请检查 tags 和 links");
   }
+  if (watermark != null && typeof watermark !== "boolean") throw new Error("请检查 watermark");
+  if (!Array.isArray(watermarkExclude) || !watermarkExclude.every(item => typeof item === "string" && item.trim())) {
+    throw new Error("请检查 watermarkExclude");
+  }
   if (!match[2].trim()) throw new Error("正文为空");
-  const body = renderBody(match[2]);
-  const resolvedCover = cover ? asset(cover).url : body.firstImage;
+  const uniqueTags = [...new Set(tags)];
+  const watermarkEnabled = watermark != null ? watermark : !isNonTechTags(uniqueTags);
+  const body = renderBody(match[2], { watermarkEnabled, watermarkExclude, root });
+  const resolvedCover = cover ? asset(cover, root).url : body.firstImage;
   return {
     ...body, title, date: published.day, published, modified,
     id: slug, url: `/posts/${slug}/`, local: true, featured: Boolean(featured),
-    tags: [...new Set(tags)], projects: [...new Set(projects)],
+    tags: uniqueTags, projects: [...new Set(projects)],
     hasCover: Boolean(cover),
+    watermark: watermarkEnabled,
+    watermarkExclude,
     links, summary: summary || body.summary || title, cover: resolvedCover,
-    cardCover: thumbAsset(resolvedCover)
+    cardCover: thumbAsset(resolvedCover, { root })
   };
 }
 
@@ -166,6 +203,30 @@ function projectLinks(items) {
   return `<section class="related-projects"><h2>相关项目</h2>${rows.join("")}</section>`;
 }
 
+function renderCopyright(post) {
+  const canonical = SITE + post.url;
+  const safeCanonical = esc(canonical);
+  const author = esc(post.author || "Caesar");
+  const updatedItem = post.modified
+    ? `    <div class="copyright-meta-item"><dt>最后更新</dt><dd><time datetime="${esc(post.modified.iso)}">${esc(post.modified.label)}</time></dd></div>`
+    : "";
+  return [
+    `<section class="article-copyright" aria-label="版权声明">`,
+    `  <div class="copyright-head">`,
+    `    <h2>版权声明</h2>`,
+    `  </div>`,
+    `  <dl class="copyright-meta">`,
+    `    <div class="copyright-meta-item"><dt>作者</dt><dd>${author}</dd></div>`,
+    `    <div class="copyright-meta-item"><dt>首次发布</dt><dd><time datetime="${esc(post.published.iso)}">${esc(post.published.label)}</time></dd></div>`,
+    updatedItem,
+    `    <div class="copyright-meta-item copyright-permalink-item"><dt>永久链接</dt><dd><a class="copyright-permalink" href="${safeCanonical}">${safeCanonical}</a><button type="button" class="copy-permalink" data-copy-url="${safeCanonical}" aria-label="复制永久链接">复制链接</button></dd></div>`,
+    `  </dl>`,
+    `  <p class="copyright-notice">本文原创内容保留所有权利。欢迎分享原文链接，未经授权，请勿全文转载、搬运或改编发布。合理引用请注明作者及原文出处。第三方引用素材的权利归原权利人所有。</p>`,
+    `  <p class="copyright-home">个人主页：<a href="${SITE}/">${SITE}/</a></p>`,
+    `</section>`
+  ].filter(Boolean).join("\n");
+}
+
 function renderPage(template, post, analytics, previous, next, related = []) {
   const cards = adjacentCard(previous, "prev") + adjacentCard(next, "next");
   const page = {
@@ -180,6 +241,7 @@ function renderPage(template, post, analytics, previous, next, related = []) {
     minutes: post.minutes, body: post.html, toc: post.toc, analytics,
     math: post.html.includes('class="katex"') ? '<link rel="stylesheet" href="/assets/katex/katex.min.css">' : "",
     related: projectLinks(related),
+    copyright: renderCopyright(post),
     tags: post.tags.map(tagLink).join(""),
     links: post.links.map(link => `<a href="${esc(link.url)}" target="_blank" rel="noopener noreferrer">${esc(link.label)} ↗</a>`).join("")
   };
@@ -187,6 +249,21 @@ function renderPage(template, post, analytics, previous, next, related = []) {
     if (!Object.hasOwn(page, key)) throw new Error("未知模板变量 " + key);
     return page[key];
   });
+}
+
+function collectWatermarkTargets(sourceDir = SOURCE, { root = ROOT } = {}) {
+  if (!fs.existsSync(sourceDir)) return [];
+  const targets = [];
+  const seen = new Set();
+  for (const file of fs.readdirSync(sourceDir).filter(f => f.endsWith(".md")).sort()) {
+    const post = parsePost(fs.readFileSync(path.join(sourceDir, file), "utf8"), { root });
+    for (const target of post.watermarkTargets || []) {
+      if (seen.has(target.src)) continue;
+      seen.add(target.src);
+      targets.push(target);
+    }
+  }
+  return targets;
 }
 
 function buildPosts(home, external, projects) {
@@ -239,7 +316,7 @@ function buildPosts(home, external, projects) {
     const file = path.join(OUTPUT, dir.name, "index.html");
     if (fs.existsSync(file) && isGenerated(file)) fs.unlinkSync(file);
   }
-  const urls = ["/", "/archive/", ...posts.map(p => p.url)];
+  const urls = ["/", "/archive/", "/stats/", ...posts.map(p => p.url)];
   fs.writeFileSync(path.join(ROOT, "sitemap.xml"), [
     '<?xml version="1.0" encoding="UTF-8"?>',
     '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
@@ -249,4 +326,12 @@ function buildPosts(home, external, projects) {
   return posts;
 }
 
-module.exports = { buildPosts, parsePost, renderPage, thumbAsset };
+module.exports = {
+  buildPosts,
+  collectWatermarkTargets,
+  parsePost,
+  renderCopyright,
+  renderPage,
+  thumbAsset,
+  watermarkAsset
+};

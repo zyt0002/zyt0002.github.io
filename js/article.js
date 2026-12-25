@@ -79,6 +79,7 @@
   window.addEventListener("pagehide", remember);
 
   function copyButton(button, read) {
+    if (!button) return;
     const label = button.innerHTML;
     let timer;
     button.hidden = false;
@@ -88,14 +89,21 @@
       try {
         await navigator.clipboard.writeText(value);
         button.textContent = "已复制";
+        button.classList.add("is-copied");
         clearTimeout(timer);
-        timer = setTimeout(() => { button.innerHTML = label; }, 1600);
+        timer = setTimeout(() => {
+          button.innerHTML = label;
+          button.classList.remove("is-copied");
+        }, 1600);
       } catch {
         window.prompt("请手动复制", value);
       }
     });
   }
   copyButton(document.querySelector("#share"), () => location.origin + location.pathname);
+  document.querySelectorAll(".copy-permalink").forEach(btn => {
+    copyButton(btn, () => btn.dataset.copyUrl || location.origin + location.pathname);
+  });
 
   prose.querySelectorAll(":is(h1,h2,h3,h4,h5,h6)[id]").forEach(heading => {
     const button = document.createElement("button");

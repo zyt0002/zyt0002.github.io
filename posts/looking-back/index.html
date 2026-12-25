@@ -4,12 +4,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>从免费虚拟主机到大语言模型：一些折腾电脑的旧事 · Caesar</title>
+  <title>从免费虚拟主机到大语言模型：一些旧事杂谈 · Caesar</title>
   <meta name="author" content="Caesar">
   <meta name="description" content="凌晨刷视频勾起回忆，翻开很久没看过的 QQ 空间，找到了十五岁时搭过的小站和一些旧截图。从免费虚拟主机到如今的大语言模型，顺手把这些年折腾电脑的零碎经历记下来。">
   <link rel="canonical" href="https://zyt0002.github.io/posts/looking-back/">
   <meta property="og:type" content="article">
-  <meta property="og:title" content="从免费虚拟主机到大语言模型：一些折腾电脑的旧事">
+  <meta property="og:title" content="从免费虚拟主机到大语言模型：一些旧事杂谈">
   <meta property="og:description" content="凌晨刷视频勾起回忆，翻开很久没看过的 QQ 空间，找到了十五岁时搭过的小站和一些旧截图。从免费虚拟主机到如今的大语言模型，顺手把这些年折腾电脑的零碎经历记下来。">
   <meta property="og:url" content="https://zyt0002.github.io/posts/looking-back/">
   <meta property="og:image" content="https://zyt0002.github.io/content/posts/looking-back/cover.png">
@@ -31,11 +31,14 @@
     href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="/css/style.css?v=20261225b">
-  <link rel="stylesheet" href="/css/article.css?v=20261225b">
+  <link rel="stylesheet" href="/css/style.css?v=20261225g">
+  <link rel="stylesheet" href="/css/article.css?v=20261225g">
+  <link rel="stylesheet" href="/css/article-extras.css?v=20261225g">
 
-  <script defer src="/js/reader-theme.js?v=20261225b"></script>
-  <script defer src="/js/article.js?v=20261225b"></script>
+  <script defer src="/js/reader-theme.js?v=20261225g"></script>
+  <script defer src="/js/article.js?v=20261225g"></script>
+  <script defer src="/js/umami-views.js?v=20261225g"></script>
+  <script defer src="/js/comments.js?v=20261225g"></script>
   <script
     defer
     src="https://cloud.umami.is/script.js"
@@ -47,19 +50,42 @@
   <header class="topbar">
     <div class="topbar-inner">
       <a href="/" class="brand" aria-label="Caesar 主页">
-        <span class="brand-dot" aria-hidden="true"></span>Caesar
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span class="brand-text">Caesar</span>
       </a>
-      <nav class="site-nav" aria-label="主导航">
-        <a href="/">Home</a>
+      <nav class="nav-links" aria-label="主导航">
         <a href="/#blog" aria-current="location">Blog</a>
+        <a href="/#projects">Project</a>
         <a href="/archive/">Archive</a>
+        <a href="/stats/">Stats</a>
+        <a href="/#terminal">Console</a>
       </nav>
-      <div id="reading" class="mono" hidden><span>READING </span><b>0%</b></div>
-      <button class="theme-switch" id="theme-toggle" type="button" aria-label="切换明暗主题" title="切换明暗主题 (T)">
-        <span class="switch-track"><span class="switch-thumb"></span></span>
-        <span class="switch-label mono" id="theme-label">DAY</span>
-      </button>
+      <div class="topbar-actions">
+        <div id="reading" class="mono" hidden><span>READING </span><b>0%</b></div>
+        <button class="theme-switch" id="theme-toggle" type="button" aria-label="切换明暗主题" title="切换明暗主题 (T)">
+          <span class="switch-track"><span class="switch-thumb"></span></span>
+          <span class="switch-label mono" id="theme-label">DAY</span>
+        </button>
+        <button type="button" class="menu-toggle" id="menu-toggle" aria-label="展开导航菜单" aria-expanded="false" aria-controls="mobile-nav">
+          <span class="menu-bars" aria-hidden="true"><span></span><span></span><span></span></span>
+        </button>
+      </div>
     </div>
+    <nav class="mobile-nav hidden" id="mobile-nav" aria-label="移动端导航">
+      <div class="mobile-nav-inner">
+        <a href="/#blog" aria-current="location"><span class="mono nav-num">01</span><span>Blog</span></a>
+        <a href="/#projects"><span class="mono nav-num">02</span><span>Project</span></a>
+        <a href="/archive/">
+          <svg class="nav-num" width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 3h16v4H2zM4 7v10h12V7M8 10h4"/></svg>
+          <span>Archive</span>
+        </a>
+        <a href="/stats/">
+          <svg class="nav-num" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3 13V9.5M8 13V5M13 13V2.5"/></svg>
+          <span>Stats</span>
+        </a>
+        <a href="/#terminal"><span class="mono nav-num">03</span><span>Console</span></a>
+      </div>
+    </nav>
     <div id="progress" aria-hidden="true"></div>
   </header>
   <main>
@@ -67,12 +93,12 @@
       <header class="article-header">
         <div class="article-actions">
           <a class="back" href="/#blog">
-            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg>
             返回文章列表
           </a>
           <div class="article-tags"><a class="post-tag" href="/archive/?tag=%E9%9A%8F%E7%AC%94">随笔</a><a class="post-tag" href="/archive/?tag=%E6%88%90%E9%95%BF%E8%AE%B0%E5%BD%95">成长记录</a></div>
         </div>
-        <h1>从免费虚拟主机到大语言模型：一些折腾电脑的旧事</h1>
+        <h1>从免费虚拟主机到大语言模型：一些旧事杂谈</h1>
         <div class="resume" hidden>
           <button type="button" id="continue-reading"></button>
           <button type="button" id="forget-reading" aria-label="清除阅读记录">×</button>
@@ -84,9 +110,10 @@
 <span class="modified">更新于 <time datetime="2026-12-24T22:56:00+08:00">2026.12.24 22:56</time></span>
             <span>4,599 字</span>
             <span>14 分钟阅读</span>
+            <span id="page-views" hidden></span>
           </div>
         </div>
-<img class="article-hero" src="/content/posts/looking-back/cover.png" alt="从免费虚拟主机到大语言模型：一些折腾电脑的旧事 封面" fetchpriority="high">
+<img class="article-hero" src="/content/posts/looking-back/cover.png" alt="从免费虚拟主机到大语言模型：一些旧事杂谈 封面" fetchpriority="high">
       </header>
       <details class="toc" open>
         <summary>文章目录<span class="mono">6 节</span></summary>
@@ -152,11 +179,32 @@
 
       </div>
 <section class="related-projects"><h2>相关项目</h2><div><a href="/#project/PRJ-02"><strong>llm-playground</strong> →</a><a href="https://github.com/zyt0002/llm-playground" target="_blank" rel="noopener noreferrer">GitHub ↗</a><p>中文大语言模型交互可视化学习实验室 — 9 大模块、34 个纯前端交互实验，浏览器直接调参上手玩。</p></div></section>
+<section class="article-copyright" aria-label="版权声明">
+  <div class="copyright-head">
+    <h2>版权声明</h2>
+  </div>
+  <dl class="copyright-meta">
+    <div class="copyright-meta-item"><dt>作者</dt><dd>Caesar</dd></div>
+    <div class="copyright-meta-item"><dt>首次发布</dt><dd><time datetime="2026-12-24T06:05:00+08:00">2026.12.24 06:05</time></dd></div>
+    <div class="copyright-meta-item"><dt>最后更新</dt><dd><time datetime="2026-12-24T22:56:00+08:00">2026.12.24 22:56</time></dd></div>
+    <div class="copyright-meta-item copyright-permalink-item"><dt>永久链接</dt><dd><a class="copyright-permalink" href="https://zyt0002.github.io/posts/looking-back/">https://zyt0002.github.io/posts/looking-back/</a><button type="button" class="copy-permalink" data-copy-url="https://zyt0002.github.io/posts/looking-back/" aria-label="复制永久链接">复制链接</button></dd></div>
+  </dl>
+  <p class="copyright-notice">本文原创内容保留所有权利。欢迎分享原文链接，未经授权，请勿全文转载、搬运或改编发布。合理引用请注明作者及原文出处。第三方引用素材的权利归原权利人所有。</p>
+  <p class="copyright-home">个人主页：<a href="https://zyt0002.github.io/">https://zyt0002.github.io/</a></p>
+</section>
       <footer class="article-footer">
         <a href="#top">回到顶部 ↑</a>
         <button type="button" id="share" hidden>复制文章链接</button>
       </footer>
-<nav class="adjacent" aria-label="相邻站内文章"><a rel="prev" href="/posts/hello-world/"><img src="/assets/images/post-hello-world.jpg" alt="" loading="lazy" decoding="async"><span><small>← 上一篇</small><strong>Hello World：终于有了自己的个人主页</strong></span></a></nav>
+<nav class="adjacent" aria-label="相邻站内文章"><a rel="prev" href="/posts/anthropic-agent-evals/"><img src="/assets/images/post-anthropic-agent-evals.jpg" alt="" loading="lazy" decoding="async"><span><small>← 上一篇</small><strong>Anthropic 工程实践：如何从零构建可靠的智能体评测体系？</strong></span></a></nav>
+      <section class="article-comments" id="comments" aria-labelledby="comments-heading">
+        <header class="comments-header">
+          <p class="comments-kicker mono">// COMMENTS</p>
+          <h2 class="comments-title" id="comments-heading">评论与交流</h2>
+          <p class="comments-desc">基于 GitHub Discussions，支持 Markdown 与数学公式，欢迎留言探讨。</p>
+        </header>
+        <div id="giscus-thread" class="giscus-thread"></div>
+      </section>
       <nav class="end-nav"><a href="/#blog">← 返回文章列表</a><a href="/archive/">文章归档 →</a></nav>
     </article>
   </main>

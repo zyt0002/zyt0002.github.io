@@ -45,14 +45,16 @@ function entry(post) {
   const summary = post.summary ? `<p class="entry-summary">${esc(post.summary)}</p>` : "";
   const thumb = entryThumb(post, href, target);
   const cls = thumb ? "entry has-thumb" : "entry";
-  return `<li class="${cls}" id="entry-${esc(post.id)}" data-units="${post.local ? post.units : 0}">
+  const viewsAttr = post.local && post.url ? ` data-views-path="${esc(post.url)}"` : "";
+  const viewsSlot = post.local && post.url ? `\n        <span class="entry-views mono" hidden></span>` : "";
+  return `<li class="${cls}" id="entry-${esc(post.id)}" data-units="${post.local ? post.units : 0}"${viewsAttr}>
     <time class="mono" datetime="${esc(post.date)}">${esc(post.date.slice(5).replace("-", "."))}</time>
     <div class="entry-main">
       <a class="entry-title" href="${esc(href)}"${target}>${esc(post.title)}</a>
       ${summary}
       <div class="entry-foot">
         <div class="entry-tags">${tagsFor(post).map(tagLink).join("")}</div>
-        <span class="entry-source">${sources.join(" · ")}</span>
+        <span class="entry-source">${sources.join(" · ")}</span>${viewsSlot}
       </div>
     </div>
     ${thumb}
@@ -74,11 +76,18 @@ function renderArchive(posts) {
     ).join("\n");
     return `<section class="year" data-year="${esc(year)}">
       <header><h2 class="mono">${esc(year)}</h2><span class="totals">${items.length} 篇 · 站内 ${units.toLocaleString("zh-CN")} 字</span></header>
-      <div class="activity" hidden>
-        <div class="legend"><strong>发布热力图</strong><span class="hint"></span><span class="scale">每日篇数 <i></i>0 <i data-level="1"></i>1 <i data-level="2"></i>2 <i data-level="3"></i>3+</span></div>
-        <div class="calendar"></div>
-      </div>
       ${months}
+      <details class="activity-fold" hidden>
+        <summary class="activity-summary">
+          <strong>发布热力图</strong>
+          <span class="hint"></span>
+          <span class="activity-toggle-hint mono" aria-hidden="true">展开</span>
+        </summary>
+        <div class="activity">
+          <div class="legend"><span class="day-detail">悬停或点击格子查看当天文章</span><span class="scale">每日篇数 <i></i>0 <i data-level="1"></i>1 <i data-level="2"></i>2 <i data-level="3"></i>3+</span></div>
+          <div class="calendar"></div>
+        </div>
+      </details>
     </section>`;
   }).join("\n");
   return { filters, years };

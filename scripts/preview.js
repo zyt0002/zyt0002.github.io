@@ -18,7 +18,7 @@ http.createServer((req, res) => {
     const pathname = decodeURIComponent(url.pathname);
     const file = path.resolve(root, "." + pathname + (pathname.endsWith("/") ? "index.html" : ""));
     const type = types[path.extname(file).toLowerCase()];
-    if (!file.startsWith(root + path.sep) || !/^\/(?:index\.html|robots\.txt|sitemap\.xml|(?:archive|assets|css|js|data|content|posts)\/.*)?$/.test(pathname)) {
+    if (!file.startsWith(root + path.sep) || !/^\/(?:index\.html|robots\.txt|sitemap\.xml|(?:archive|stats|assets|css|js|data|content|posts)\/.*)?$/.test(pathname)) {
       throw new Error();
     }
     if (fs.statSync(file).isDirectory()) {

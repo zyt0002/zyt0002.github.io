@@ -37,7 +37,7 @@ window.SITE_DATA = {
         shortLabel: "公众号",
         label: "微信公众号：头大网络",
         qrKicker: "WECHAT OFFICIAL ACCOUNT",
-        qrImage: "assets/images/wechat-qr.jpg",
+        qrImage: "assets/images/wechat-qr.jpg?v=20261225a",
         qrTitle: "头大网络",
         qrDesc: "微信扫一扫，关注我的公众号"
       },
@@ -46,7 +46,7 @@ window.SITE_DATA = {
         shortLabel: "视频号",
         label: "微信视频号：头大网络",
         qrKicker: "WECHAT CHANNELS",
-        qrImage: "assets/images/wechat-channels-qr.jpg",
+        qrImage: "assets/images/wechat-channels-qr.jpg?v=20261225a",
         qrTitle: "头大网络",
         qrDesc: "微信扫一扫，关注我的视频号"
       },
@@ -161,51 +161,6 @@ window.SITE_DATA = {
 
   // 4. 外部文章。站内文章与其多平台链接维护在 content/posts/*.md。
   posts: [
-    {
-      id: "anthropic-agent-evals",
-      date: "2026-12-22",
-      featured: true,
-      title: "Anthropic 工程实践：如何从零构建可靠的智能体评测体系？",
-      tag: "Agent Evaluation",
-      source: "公众号 · 知乎",
-      summary: "如何从零构建一套可靠的 AI 智能体评测体系？本文深度解读 Anthropic 的工程实践，结合办公自动化案例，系统拆解评测架构、评分机制、可靠性指标、四类智能体评测方案及工程落地路线，并探讨一个容易被忽视的问题：评测智能体的尺子，本身是否可靠？",
-      cover: "assets/images/post-anthropic-agent-evals.jpg",
-      url: "https://mp.weixin.qq.com/s/w1UiGUHDiQ58Y5pG7NreYA",
-      links: [
-        { label: "公众号", url: "https://mp.weixin.qq.com/s/w1UiGUHDiQ58Y5pG7NreYA" },
-        { label: "知乎", url: "https://zhuanlan.zhihu.com/p/2118611826543947843" }
-      ]
-    },
-    {
-      id: "terminal-bench-research-agent",
-      date: "2026-12-18",
-      title: "把 AI 关进命令行做科研：深度拆解 Terminal-Bench 家族与科研 Agent 的真实边界",
-      tag: "Research Agent",
-      source: "公众号 · 知乎",
-      summary:
-        "深度拆解 Terminal-Bench 4.1 与 Terminal-Bench-Science 0.1 评测体系，结合真实终端考场架构，系统分析科研 Agent 在文献、仿真、代码验证与长程迭代中的真实能力边界与常见失误。",
-      cover: "assets/images/post-terminal-bench-cover.jpg",
-      url: "https://mp.weixin.qq.com/s/elU5BetIllPJcmItAyhjtA",
-      links: [
-        { label: "公众号", url: "https://mp.weixin.qq.com/s/elU5BetIllPJcmItAyhjtA" },
-        { label: "知乎", url: "https://zhuanlan.zhihu.com/p/2118753189919052430" }
-      ]
-    },
-    {
-      id: "llm-quantization-qwen",
-      date: "2026-12-15",
-      title: "大模型量化入门：以千问为例",
-      tag: "LLM 量化",
-      source: "公众号 · 知乎",
-      summary:
-        "从「同一个千问模型，为什么 IQ3_XXS / IQ4_XS / Q4_K_XL 体积差这么多」这一直观问题切入，讲清楚权重压缩、位宽取舍、MoE 架构特点与本地部署时的实用选型思路。",
-      cover: "assets/images/post-llm-quant-cover.jpg",
-      url: "https://mp.weixin.qq.com/s/x_PsFAXHj3dRMcv9EFZXFA",
-      links: [
-        { label: "公众号", url: "https://mp.weixin.qq.com/s/x_PsFAXHj3dRMcv9EFZXFA" },
-        { label: "知乎", url: "https://zhuanlan.zhihu.com/p/2116302953204270651" }
-      ]
-    },
     {
       id: "agent-harness-01",
       date: "2026-08-22",

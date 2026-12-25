@@ -22,11 +22,11 @@
     href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Noto+Sans+SC:wght@400;500;700&family=Space+Grotesk:wght@500;600;700&display=swap"
     rel="stylesheet"
   />
-  <link rel="stylesheet" href="/css/style.css?v=20261225b">
-  <link rel="stylesheet" href="/css/article.css?v=20261225b">
-  <link rel="stylesheet" href="/css/archive.css?v=20261225b">
-  <script defer src="/js/reader-theme.js?v=20261225b"></script>
-  <script defer src="/js/archive.js?v=20261225b"></script>
+  <link rel="stylesheet" href="/css/style.css?v=20261225g">
+  <link rel="stylesheet" href="/css/article.css?v=20261225g">
+  <link rel="stylesheet" href="/css/archive.css?v=20261225g">
+  <script defer src="/js/reader-theme.js?v=20261225g"></script>
+  <script defer src="/js/archive.js?v=20261225g"></script>
   <script
     defer
     src="https://cloud.umami.is/script.js"
@@ -37,56 +37,81 @@
 <body id="top">
   <header class="topbar">
     <div class="topbar-inner">
-      <a href="/" class="brand"><span class="brand-dot" aria-hidden="true"></span>Caesar</a>
-      <nav class="site-nav" aria-label="主导航">
-        <a href="/">Home</a>
+      <a href="/" class="brand" aria-label="Caesar 主页">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span class="brand-text">Caesar</span>
+      </a>
+      <nav class="nav-links" aria-label="主导航">
         <a href="/#blog">Blog</a>
+        <a href="/#projects">Project</a>
         <a href="/archive/" aria-current="page">Archive</a>
+        <a href="/stats/">Stats</a>
+        <a href="/#terminal">Console</a>
       </nav>
-      <button class="theme-switch" id="theme-toggle" type="button" aria-label="切换明暗主题" title="切换明暗主题 (T)">
-        <span class="switch-track"><span class="switch-thumb"></span></span>
-        <span class="switch-label mono" id="theme-label">DAY</span>
-      </button>
+      <div class="topbar-actions">
+        <button class="theme-switch" id="theme-toggle" type="button" aria-label="切换明暗主题" title="切换明暗主题 (T)">
+          <span class="switch-track"><span class="switch-thumb"></span></span>
+          <span class="switch-label mono" id="theme-label">DAY</span>
+        </button>
+        <button type="button" class="menu-toggle" id="menu-toggle" aria-label="展开导航菜单" aria-expanded="false" aria-controls="mobile-nav">
+          <span class="menu-bars" aria-hidden="true"><span></span><span></span><span></span></span>
+        </button>
+      </div>
     </div>
+    <nav class="mobile-nav hidden" id="mobile-nav" aria-label="移动端导航">
+      <div class="mobile-nav-inner">
+        <a href="/#blog"><span class="mono nav-num">01</span><span>Blog</span></a>
+        <a href="/#projects"><span class="mono nav-num">02</span><span>Project</span></a>
+        <a href="/archive/" aria-current="page">
+          <svg class="nav-num" width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M2 3h16v4H2zM4 7v10h12V7M8 10h4"/></svg>
+          <span>Archive</span>
+        </a>
+        <a href="/stats/">
+          <svg class="nav-num" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M3 13V9.5M8 13V5M13 13V2.5"/></svg>
+          <span>Stats</span>
+        </a>
+        <a href="/#terminal"><span class="mono nav-num">03</span><span>Console</span></a>
+      </div>
+    </nav>
   </header>
   <main>
     <header class="archive-title">
-      <h1>文章归档</h1>
-      <a href="/#blog">← 返回文章列表</a>
+      <div class="page-heading-bilingual">
+        <h1>文章归档</h1>
+        <span class="page-heading-en mono">ARCHIVE</span>
+      </div>
     </header>
     <nav class="filters" aria-label="按标签筛选"><a href="/archive/" data-tag="">全部 <span class="mono">6</span></a><a href="/archive/?tag=%E9%9A%8F%E7%AC%94" data-tag="随笔">随笔 <span class="mono">2</span></a><a href="/archive/?tag=%E6%88%90%E9%95%BF%E8%AE%B0%E5%BD%95" data-tag="成长记录">成长记录 <span class="mono">1</span></a><a href="/archive/?tag=Agent%20Evaluation" data-tag="Agent Evaluation">Agent Evaluation <span class="mono">1</span></a><a href="/archive/?tag=Research%20Agent" data-tag="Research Agent">Research Agent <span class="mono">1</span></a><a href="/archive/?tag=LLM%20%E9%87%8F%E5%8C%96" data-tag="LLM 量化">LLM 量化 <span class="mono">1</span></a><a href="/archive/?tag=Agent" data-tag="Agent">Agent <span class="mono">1</span></a></nav>
     <p id="empty" hidden>没有匹配的文章。<a href="/archive/">查看全部</a></p>
     <section class="year" data-year="2026">
-      <header><h2 class="mono">2026</h2><span class="totals">6 篇 · 站内 4,809 字</span></header>
-      <div class="activity" hidden>
-        <div class="legend"><strong>发布热力图</strong><span class="hint"></span><span class="scale">每日篇数 <i></i>0 <i data-level="1"></i>1 <i data-level="2"></i>2 <i data-level="3"></i>3+</span></div>
-        <div class="calendar"></div>
-      </div>
-      <section class="month"><h3>12 月</h3><ul><li class="entry has-thumb" id="entry-looking-back" data-units="4599">
+      <header><h2 class="mono">2026</h2><span class="totals">6 篇 · 站内 20,297 字</span></header>
+      <section class="month"><h3>12 月</h3><ul><li class="entry has-thumb" id="entry-looking-back" data-units="4599" data-views-path="/posts/looking-back/">
     <time class="mono" datetime="2026-12-24">12.24</time>
     <div class="entry-main">
-      <a class="entry-title" href="/posts/looking-back/">从免费虚拟主机到大语言模型：一些折腾电脑的旧事</a>
+      <a class="entry-title" href="/posts/looking-back/">从免费虚拟主机到大语言模型：一些旧事杂谈</a>
       <p class="entry-summary">凌晨刷视频勾起回忆，翻开很久没看过的 QQ 空间，找到了十五岁时搭过的小站和一些旧截图。从免费虚拟主机到如今的大语言模型，顺手把这些年折腾电脑的零碎经历记下来。</p>
       <div class="entry-foot">
         <div class="entry-tags"><a class="post-tag" href="/archive/?tag=%E9%9A%8F%E7%AC%94">随笔</a><a class="post-tag" href="/archive/?tag=%E6%88%90%E9%95%BF%E8%AE%B0%E5%BD%95">成长记录</a></div>
         <span class="entry-source">站内</span>
+        <span class="entry-views mono" hidden></span>
       </div>
     </div>
-    <a class="entry-thumb" href="/posts/looking-back/" tabindex="-1" aria-hidden="true"><picture><source srcset="/assets/thumbs/content/posts/looking-back/cover.webp" type="image/webp"><img src="/content/posts/looking-back/cover.png" alt="从免费虚拟主机到大语言模型：一些折腾电脑的旧事" loading="lazy" decoding="async"></picture></a>
+    <a class="entry-thumb" href="/posts/looking-back/" tabindex="-1" aria-hidden="true"><picture><source srcset="/assets/thumbs/content/posts/looking-back/cover.webp" type="image/webp"><img src="/content/posts/looking-back/cover.png" alt="从免费虚拟主机到大语言模型：一些旧事杂谈" loading="lazy" decoding="async"></picture></a>
   </li>
-<li class="entry has-thumb" id="entry-anthropic-agent-evals" data-units="0">
+<li class="entry has-thumb" id="entry-anthropic-agent-evals" data-units="5019" data-views-path="/posts/anthropic-agent-evals/">
     <time class="mono" datetime="2026-12-22">12.22</time>
     <div class="entry-main">
-      <a class="entry-title" href="https://mp.weixin.qq.com/s/w1UiGUHDiQ58Y5pG7NreYA" target="_blank" rel="noopener noreferrer">Anthropic 工程实践：如何从零构建可靠的智能体评测体系？</a>
+      <a class="entry-title" href="/posts/anthropic-agent-evals/">Anthropic 工程实践：如何从零构建可靠的智能体评测体系？</a>
       <p class="entry-summary">如何从零构建一套可靠的 AI 智能体评测体系？本文深度解读 Anthropic 的工程实践，结合办公自动化案例，系统拆解评测架构、评分机制、可靠性指标、四类智能体评测方案及工程落地路线，并探讨一个容易被忽视的问题：评测智能体的尺子，本身是否可靠？</p>
       <div class="entry-foot">
         <div class="entry-tags"><a class="post-tag" href="/archive/?tag=Agent%20Evaluation">Agent Evaluation</a></div>
-        <span class="entry-source"><a href="https://mp.weixin.qq.com/s/w1UiGUHDiQ58Y5pG7NreYA" target="_blank" rel="noopener noreferrer">公众号 ↗</a> · <a href="https://zhuanlan.zhihu.com/p/2118611826543947843" target="_blank" rel="noopener noreferrer">知乎 ↗</a></span>
+        <span class="entry-source">站内 · <a href="https://mp.weixin.qq.com/s/w1UiGUHDiQ58Y5pG7NreYA" target="_blank" rel="noopener noreferrer">公众号 ↗</a> · <a href="https://zhuanlan.zhihu.com/p/2118611826543947843" target="_blank" rel="noopener noreferrer">知乎 ↗</a></span>
+        <span class="entry-views mono" hidden></span>
       </div>
     </div>
-    <a class="entry-thumb" href="https://mp.weixin.qq.com/s/w1UiGUHDiQ58Y5pG7NreYA" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true"><picture><source srcset="/assets/thumbs/assets/images/post-anthropic-agent-evals.webp" type="image/webp"><img src="/assets/images/post-anthropic-agent-evals.jpg" alt="Anthropic 工程实践：如何从零构建可靠的智能体评测体系？" loading="lazy" decoding="async"></picture></a>
+    <a class="entry-thumb" href="/posts/anthropic-agent-evals/" tabindex="-1" aria-hidden="true"><picture><source srcset="/assets/thumbs/assets/images/post-anthropic-agent-evals.webp" type="image/webp"><img src="/assets/images/post-anthropic-agent-evals.jpg" alt="Anthropic 工程实践：如何从零构建可靠的智能体评测体系？" loading="lazy" decoding="async"></picture></a>
   </li>
-<li class="entry has-thumb" id="entry-hello-world" data-units="210">
+<li class="entry has-thumb" id="entry-hello-world" data-units="210" data-views-path="/posts/hello-world/">
     <time class="mono" datetime="2026-12-20">12.20</time>
     <div class="entry-main">
       <a class="entry-title" href="/posts/hello-world/">Hello World：终于有了自己的个人主页</a>
@@ -94,33 +119,36 @@
       <div class="entry-foot">
         <div class="entry-tags"><a class="post-tag" href="/archive/?tag=%E9%9A%8F%E7%AC%94">随笔</a></div>
         <span class="entry-source">站内</span>
+        <span class="entry-views mono" hidden></span>
       </div>
     </div>
     <a class="entry-thumb" href="/posts/hello-world/" tabindex="-1" aria-hidden="true"><picture><source srcset="/assets/thumbs/assets/images/post-hello-world.webp" type="image/webp"><img src="/assets/images/post-hello-world.jpg" alt="Hello World：终于有了自己的个人主页" loading="lazy" decoding="async"></picture></a>
   </li>
-<li class="entry has-thumb" id="entry-terminal-bench-research-agent" data-units="0">
+<li class="entry has-thumb" id="entry-terminal-bench-research-agent" data-units="6087" data-views-path="/posts/terminal-bench-research-agent/">
     <time class="mono" datetime="2026-12-18">12.18</time>
     <div class="entry-main">
-      <a class="entry-title" href="https://mp.weixin.qq.com/s/elU5BetIllPJcmItAyhjtA" target="_blank" rel="noopener noreferrer">把 AI 关进命令行做科研：深度拆解 Terminal-Bench 家族与科研 Agent 的真实边界</a>
+      <a class="entry-title" href="/posts/terminal-bench-research-agent/">把 AI 关进命令行做科研：深度拆解 Terminal-Bench 家族与科研 Agent 的真实边界</a>
       <p class="entry-summary">深度拆解 Terminal-Bench 4.1 与 Terminal-Bench-Science 0.1 评测体系，结合真实终端考场架构，系统分析科研 Agent 在文献、仿真、代码验证与长程迭代中的真实能力边界与常见失误。</p>
       <div class="entry-foot">
         <div class="entry-tags"><a class="post-tag" href="/archive/?tag=Research%20Agent">Research Agent</a></div>
-        <span class="entry-source"><a href="https://mp.weixin.qq.com/s/elU5BetIllPJcmItAyhjtA" target="_blank" rel="noopener noreferrer">公众号 ↗</a> · <a href="https://zhuanlan.zhihu.com/p/2118753189919052430" target="_blank" rel="noopener noreferrer">知乎 ↗</a></span>
+        <span class="entry-source">站内 · <a href="https://mp.weixin.qq.com/s/elU5BetIllPJcmItAyhjtA" target="_blank" rel="noopener noreferrer">公众号 ↗</a> · <a href="https://zhuanlan.zhihu.com/p/2118753189919052430" target="_blank" rel="noopener noreferrer">知乎 ↗</a></span>
+        <span class="entry-views mono" hidden></span>
       </div>
     </div>
-    <a class="entry-thumb" href="https://mp.weixin.qq.com/s/elU5BetIllPJcmItAyhjtA" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true"><picture><source srcset="/assets/thumbs/assets/images/post-terminal-bench-cover.webp" type="image/webp"><img src="/assets/images/post-terminal-bench-cover.jpg" alt="把 AI 关进命令行做科研：深度拆解 Terminal-Bench 家族与科研 Agent 的真实边界" loading="lazy" decoding="async"></picture></a>
+    <a class="entry-thumb" href="/posts/terminal-bench-research-agent/" tabindex="-1" aria-hidden="true"><picture><source srcset="/assets/thumbs/assets/images/post-terminal-bench-cover.webp" type="image/webp"><img src="/assets/images/post-terminal-bench-cover.jpg" alt="把 AI 关进命令行做科研：深度拆解 Terminal-Bench 家族与科研 Agent 的真实边界" loading="lazy" decoding="async"></picture></a>
   </li>
-<li class="entry has-thumb" id="entry-llm-quantization-qwen" data-units="0">
+<li class="entry has-thumb" id="entry-llm-quantization-qwen" data-units="4382" data-views-path="/posts/llm-quantization-qwen/">
     <time class="mono" datetime="2026-12-15">12.15</time>
     <div class="entry-main">
-      <a class="entry-title" href="https://mp.weixin.qq.com/s/x_PsFAXHj3dRMcv9EFZXFA" target="_blank" rel="noopener noreferrer">大模型量化入门：以千问为例</a>
+      <a class="entry-title" href="/posts/llm-quantization-qwen/">大模型量化入门：以千问为例</a>
       <p class="entry-summary">从「同一个千问模型，为什么 IQ3_XXS / IQ4_XS / Q4_K_XL 体积差这么多」这一直观问题切入，讲清楚权重压缩、位宽取舍、MoE 架构特点与本地部署时的实用选型思路。</p>
       <div class="entry-foot">
         <div class="entry-tags"><a class="post-tag" href="/archive/?tag=LLM%20%E9%87%8F%E5%8C%96">LLM 量化</a></div>
-        <span class="entry-source"><a href="https://mp.weixin.qq.com/s/x_PsFAXHj3dRMcv9EFZXFA" target="_blank" rel="noopener noreferrer">公众号 ↗</a> · <a href="https://zhuanlan.zhihu.com/p/2116302953204270651" target="_blank" rel="noopener noreferrer">知乎 ↗</a></span>
+        <span class="entry-source">站内 · <a href="https://mp.weixin.qq.com/s/x_PsFAXHj3dRMcv9EFZXFA" target="_blank" rel="noopener noreferrer">公众号 ↗</a> · <a href="https://zhuanlan.zhihu.com/p/2116302953204270651" target="_blank" rel="noopener noreferrer">知乎 ↗</a></span>
+        <span class="entry-views mono" hidden></span>
       </div>
     </div>
-    <a class="entry-thumb" href="https://mp.weixin.qq.com/s/x_PsFAXHj3dRMcv9EFZXFA" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true"><picture><source srcset="/assets/thumbs/assets/images/post-llm-quant-cover.webp" type="image/webp"><img src="/assets/images/post-llm-quant-cover.jpg" alt="大模型量化入门：以千问为例" loading="lazy" decoding="async"></picture></a>
+    <a class="entry-thumb" href="/posts/llm-quantization-qwen/" tabindex="-1" aria-hidden="true"><picture><source srcset="/assets/thumbs/assets/images/post-llm-quant-cover.webp" type="image/webp"><img src="/assets/images/post-llm-quant-cover.jpg" alt="大模型量化入门：以千问为例" loading="lazy" decoding="async"></picture></a>
   </li></ul></section>
 <section class="month"><h3>8 月</h3><ul><li class="entry has-thumb" id="entry-agent-harness-01" data-units="0">
     <time class="mono" datetime="2026-08-22">08.22</time>
@@ -134,6 +162,17 @@
     </div>
     <a class="entry-thumb" href="https://zhuanlan.zhihu.com/p/2074575129707804200" target="_blank" rel="noopener noreferrer" tabindex="-1" aria-hidden="true"><picture><source srcset="/assets/thumbs/assets/images/post-agent-harness.webp" type="image/webp"><img src="/assets/images/post-agent-harness.jpg" alt="Agent Harness学习：01-从MiniAgent开始" loading="lazy" decoding="async"></picture></a>
   </li></ul></section>
+      <details class="activity-fold" hidden>
+        <summary class="activity-summary">
+          <strong>发布热力图</strong>
+          <span class="hint"></span>
+          <span class="activity-toggle-hint mono" aria-hidden="true">展开</span>
+        </summary>
+        <div class="activity">
+          <div class="legend"><span class="day-detail">悬停或点击格子查看当天文章</span><span class="scale">每日篇数 <i></i>0 <i data-level="1"></i>1 <i data-level="2"></i>2 <i data-level="3"></i>3+</span></div>
+          <div class="calendar"></div>
+        </div>
+      </details>
     </section>
     <a class="end-nav" href="#top">回到顶部 ↑</a>
   </main>
