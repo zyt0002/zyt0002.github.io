@@ -37,6 +37,7 @@
     searchInput: document.getElementById("project-search"),
     resetFiltersBtn: document.getElementById("reset-filters-btn"),
     viewButtons: document.querySelectorAll(".view-btn"),
+    blogFeed: document.getElementById("blog-feed"),
     footerCopy: document.getElementById("footer-copy"),
     terminalOutput: document.getElementById("terminal-output"),
     terminalForm: document.getElementById("terminal-form"),
@@ -844,7 +845,7 @@
     window.addEventListener("hashchange", handleHashRoute);
 
     window.addEventListener("resize", () => {
-      if (window.innerWidth > 920) setMobileMenu(false);
+      if (window.innerWidth > 820) setMobileMenu(false);
     });
 
     els.searchInput?.addEventListener("input", (e) => {
