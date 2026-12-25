@@ -858,43 +858,6 @@ main {
   }
 }
 
-@media (max-width: 700px) {
-  #theme-label {
-    display: inline;
-    font-size: 0.68rem;
-    letter-spacing: 0.04em;
-  }
-  .theme-switch {
-    padding-inline: 8px;
-    gap: 6px;
-  }
-}
-
-@media (max-width: 430px) {
-  .topbar-inner {
-    gap: 8px;
-    padding-inline: 12px;
-  }
-  .site-nav {
-    gap: 9px;
-    font-size: 12.5px;
-  }
-}
-
-@media (max-width: 360px) {
-  #theme-label {
-    display: none;
-  }
-  .topbar-inner .brand {
-    font-size: 13px;
-    gap: 5px;
-  }
-  .topbar-inner .site-nav {
-    gap: 7px;
-    font-size: 11.5px;
-  }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .stats-live-dot,
   .stats-skel,

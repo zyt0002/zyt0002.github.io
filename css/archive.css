@@ -306,19 +306,3 @@ html:not([data-theme="dark"]) .entry-source a:not(:hover) {
     transition: none;
   }
 }
-@media (max-width: 700px) {
-  #theme-label {
-    display: inline;
-    font-size: 0.68rem;
-    letter-spacing: 0.04em;
-  }
-  .theme-switch {
-    padding-inline: 8px;
-    gap: 6px;
-  }
-}
-@media (max-width: 360px) {
-  #theme-label {
-    display: none;
-  }
-}

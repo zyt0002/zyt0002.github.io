@@ -254,7 +254,7 @@ async function main() {
                 : "";
           const clsName = platform ? ` is-${platform}` : "";
           const iconSvg = platform && SOCIAL_SVGS[platform] ? SOCIAL_SVGS[platform] : "";
-          return `<a class="bcard-plink${clsName}" href="${escapeHtml(link.url)}" target="_blank" rel="noopener noreferrer">${iconSvg}<span>${escapeHtml(link.label)}</span><span class="bcard-plink-arrow mono" aria-hidden="true">↗</span></a>`;
+          return `<a class="bcard-plink${clsName}" href="${escapeHtml(link.url)}" target="_blank" rel="noopener noreferrer" title="在${escapeHtml(link.label)}阅读" aria-label="在${escapeHtml(link.label)}阅读">${iconSvg}<span>${escapeHtml(link.label)}</span><span class="bcard-plink-arrow mono" aria-hidden="true">↗</span></a>`;
         })
         .join("");
       return `<div class="bcard-actions" aria-label="选择阅读平台">${localPill}${extPills}</div>`;
