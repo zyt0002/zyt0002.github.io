@@ -3,6 +3,7 @@ title: Anthropic 工程实践：如何从零构建可靠的智能体评测体系
 date: "2026-12-22 20:20"
 slug: anthropic-agent-evals
 featured: true
+pinOrder: 1
 tags: [Agent Evaluation]
 summary: 如何从零构建一套可靠的 AI 智能体评测体系？本文深度解读 Anthropic 的工程实践，结合办公自动化案例，系统拆解评测架构、评分机制、可靠性指标、四类智能体评测方案及工程落地路线，并探讨一个容易被忽视的问题：评测智能体的尺子，本身是否可靠？
 cover: /assets/images/post-anthropic-agent-evals.jpg

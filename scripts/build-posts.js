@@ -7,6 +7,7 @@ const footnote = require("markdown-it-footnote");
 const { tagLink } = require("./archive");
 const { thumbAsset } = require("./optimize-images");
 const { isNonTechTags, shouldWatermark, watermarkAsset } = require("./watermark");
+const { cjkEmphasis } = require("./cjk-emphasis");
 const hljs = require("highlight.js");
 const { imageSize } = require("image-size");
 
@@ -23,7 +24,7 @@ const md = new MarkdownIt({
       ? hljs.highlight(code, { language: lang, ignoreIllegals: true }).value
       : "";
   }
-}).use(katex, { trust: false, throwOnError: false }).use(footnote);
+}).use(cjkEmphasis).use(katex, { trust: false, throwOnError: false }).use(footnote);
 md.renderer.rules.footnote_block_open = () =>
   '<section class="footnotes" aria-label="脚注与参考文献"><h2>脚注与参考文献</h2><ol class="footnotes-list">\n';
 md.renderer.rules.footnote_anchor = (tokens, idx, options, env, slf) => {
@@ -59,7 +60,7 @@ function plain(inline) {
   return (inline.children || []).map(t => t.type === "softbreak" ? " " : t.content).join("").trim();
 }
 
-function renderBody(body, { watermarkEnabled = true, watermarkExclude = [], root = ROOT } = {}) {
+function renderBody(body, { watermarkEnabled = true, watermarkExclude = [], root = ROOT, extraImages = 0 } = {}) {
   const env = {};
   const tokens = md.parse(body, env);
   const headings = [];
@@ -68,6 +69,7 @@ function renderBody(body, { watermarkEnabled = true, watermarkExclude = [], root
   const paragraphs = [];
   const watermarkTargets = [];
   let firstImage;
+  let imageCount = 0;
   for (const [i, token] of tokens.entries()) {
     if (token.type === "footnote_block_open") inNotes = true;
     if (token.type !== "inline") continue;
@@ -82,6 +84,7 @@ function renderBody(body, { watermarkEnabled = true, watermarkExclude = [], root
       parent.attrSet("id", `section-${headings.length}-${++subheading}`);
     }
     const images = token.children.filter(t => t.type === "image");
+    imageCount += images.length;
     for (const image of images) {
       const { url, width, height } = asset(image.attrGet("src"), root);
       const alt = image.content || plain(image);
@@ -113,7 +116,8 @@ function renderBody(body, { watermarkEnabled = true, watermarkExclude = [], root
     }
   }
   const units = paragraphs.join(" ").match(/\p{Script=Han}|[a-z0-9]+|[\p{L}\p{N}]/giu)?.length || 0;
-  const minutes = Math.max(1, Math.ceil(units / 350));
+  const totalImages = imageCount + extraImages;
+  const minutes = Math.max(1, Math.ceil(units / 500 + totalImages * 0.25));
   const toc = units >= 1000 && headings.length >= 3
     ? `<details class="toc" open>
         <summary>文章目录<span class="mono">${headings.length} 节</span></summary>
@@ -173,7 +177,7 @@ function parsePost(source, { root = ROOT } = {}) {
   if (!match[2].trim()) throw new Error("正文为空");
   const uniqueTags = [...new Set(tags)];
   const watermarkEnabled = watermark != null ? watermark : !isNonTechTags(uniqueTags);
-  const body = renderBody(match[2], { watermarkEnabled, watermarkExclude, root });
+  const body = renderBody(match[2], { watermarkEnabled, watermarkExclude, root, extraImages: cover ? 1 : 0 });
   const resolvedCover = cover ? asset(cover, root).url : body.firstImage;
   return {
     ...body, title, date: published.day, published, modified,

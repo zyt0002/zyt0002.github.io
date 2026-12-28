@@ -55,11 +55,23 @@ test("相邻文章按方向链接到站内页，列表首尾各显示一篇", ()
 
 test("长文生成目录，重复标题也能分别跳转", () => {
   const post = parsePost(article(("## 标题\n\n" + "正文".repeat(200) + "\n\n").repeat(3)));
-  assert.equal(post.minutes, 4);
+  assert.equal(post.minutes, 3);
   for (let i = 1; i <= 3; i++) {
     assert.ok(post.toc.includes(`href="#section-${i}"`));
     assert.ok(post.html.includes(`id="section-${i}"`));
   }
+});
+
+test("预计阅读时间按 500 字/分钟 + 每张配图 15 秒加权计算", () => {
+  const textOnly = parsePost(article("正文".repeat(500))); // 1000 字 -> 2 min
+  assert.equal(textOnly.minutes, 2);
+  const withImages = parsePost(
+    article(
+      "正文".repeat(500) + "\n\n![图1](/assets/images/avatar.jpg)\n\n![图2](/assets/images/avatar.jpg)",
+      "cover: /assets/images/avatar.jpg"
+    )
+  ); // 1000 字 + 3 张图 (0.75 min) -> ceil(2.75) = 3 min
+  assert.equal(withImages.minutes, 3);
 });
 
 test("多平台文章保留站内永久链接，平台、标签和标题均转义", () => {
@@ -404,4 +416,26 @@ test("版权声明区块包含作者、发布/更新时间、干净永久链接�
   assert.match(escaped, /Caesar &amp; &lt;script&gt;&quot;x&quot;&lt;\/script&gt;/);
   assert.match(escaped, /https:\/\/zyt0002\.github\.io\/posts\/a&amp;b&quot;c\//);
   assert.doesNotMatch(escaped, /<script>/);
+});
+
+test("中文全角标点与汉字紧邻的加粗和斜体能正常解析，不影响纯 ASCII 语法", () => {
+  const md = [
+    "通常用**单元测试（正确性）+ LLM Rubric（代码质量）**打底。",
+    "**去掉大模型裁判并不自动等于客观可靠。**确定性的验证器代码。",
+    "粗磨带来的**微吸收偏差（microabsorption）**与 XRF。",
+    "强调**“关键引用”**和**「专有名词」**再接正文。",
+    "半角括号**单元测试(正确性)**打底与前括号**(提示)**说明。",
+    "**甲**、**乙**、**丙**。",
+    "保留 foo_bar_baz 和 2 * 3 * 4 原样。"
+  ].join("\n\n");
+  const post = parsePost(article(md));
+  assert.doesNotMatch(post.html, /\*\*/);
+  assert.match(post.html, /<strong>单元测试（正确性）\+ LLM Rubric（代码质量）<\/strong>打底/);
+  assert.match(post.html, /<strong>去掉大模型裁判并不自动等于客观可靠。<\/strong>确定性/);
+  assert.match(post.html, /<strong>微吸收偏差（microabsorption）<\/strong>与/);
+  assert.match(post.html, /<strong>“关键引用”<\/strong>和<strong>「专有名词」<\/strong>再接正文/);
+  assert.match(post.html, /<strong>单元测试\(正确性\)<\/strong>打底与前括号<strong>\(提示\)<\/strong>说明/);
+  assert.match(post.html, /<strong>甲<\/strong>、<strong>乙<\/strong>、<strong>丙<\/strong>/);
+  assert.match(post.html, /foo_bar_baz/);
+  assert.match(post.html, /2 \* 3 \* 4/);
 });

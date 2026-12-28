@@ -3,6 +3,7 @@ title: 把 AI 关进命令行做科研：深度拆解 Terminal-Bench 家族与�
 date: "2026-12-18 19:02"
 slug: terminal-bench-research-agent
 featured: true
+pinOrder: 3
 tags: [Research Agent]
 summary: 深度拆解 Terminal-Bench 4.1 与 Terminal-Bench-Science 0.1 评测体系，结合真实终端考场架构，系统分析科研 Agent 在文献、仿真、代码验证与长程迭代中的真实能力边界与常见失误。
 cover: /assets/images/post-terminal-bench-cover.jpg

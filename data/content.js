@@ -160,17 +160,5 @@ window.SITE_DATA = {
   ],
 
   // 4. 外部文章。站内文章与其多平台链接维护在 content/posts/*.md。
-  posts: [
-    {
-      id: "agent-harness-01",
-      date: "2026-08-22",
-      title: "Agent Harness学习：01-从MiniAgent开始",
-      tag: "Agent",
-      source: "知乎",
-      summary:
-        "以极简可运行的 MiniAgent 为切入点，逐层拆解 ACP 协议层、Agent Loop 核心循环（历史瘦身 → 调 LLM → 执行工具）、Tools / Skill / MCP 工具层以及模型适配层的工程骨架。",
-      cover: "assets/images/post-agent-harness.jpg",
-      url: "https://zhuanlan.zhihu.com/p/2074575129707804200"
-    }
-  ]
+  posts: []
 };

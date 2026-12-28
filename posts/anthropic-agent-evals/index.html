@@ -109,7 +109,7 @@
             <span>发布于 <time datetime="2026-12-22T20:20:00+08:00">2026.12.22 20:20</time></span>
 
             <span>5,019 字</span>
-            <span>15 分钟阅读</span>
+            <span>13 分钟阅读</span>
             <span id="page-views" hidden></span>
           </div>
         </div>
@@ -292,7 +292,7 @@
     <span class="hljs-bullet">-</span> <span class="hljs-attr">type:</span> <span class="hljs-string">latency</span>
       <span class="hljs-attr">metrics:</span> [<span class="hljs-string">time_to_first_token</span>, <span class="hljs-string">output_tokens_per_sec</span>, <span class="hljs-string">time_to_last_token</span>]
 </code></pre>
-<p>原文提醒：实践里不必每题堆满全部评分器，通常用**单元测试（正确性）+ LLM Rubric（代码质量）**打底，按需再加其他检查即可。<sup class="footnote-ref"><a href="#fn1" id="fnref1:17">[1:17]</a></sup></p>
+<p>原文提醒：实践里不必每题堆满全部评分器，通常用<strong>单元测试（正确性）+ LLM Rubric（代码质量）</strong>打底，按需再加其他检查即可。<sup class="footnote-ref"><a href="#fn1" id="fnref1:17">[1:17]</a></sup></p>
 <h3 id="section-4-2">2. 对话智能体（Conversational Agents）</h3>
 <p>客服、销售类智能体不仅要在对话中途调工具改业务状态，<strong>交互质量本身也是交付物</strong>。这类评测通常会引入第二个大模型模拟真实用户（乃至情绪激动的对抗性用户），代表基准即 τ-Bench 与 τ²-Bench。<sup class="footnote-ref"><a href="#fn1" id="fnref1:18">[1:18]</a></sup><sup class="footnote-ref"><a href="#fn6" id="fnref6:2">[6:2]</a></sup><sup class="footnote-ref"><a href="#fn9" id="fnref9:1">[9:1]</a></sup></p>
 <p>参考原文示例——<strong>安抚不满客户并按政策处理 ≤ 100 美元退款</strong>：<sup class="footnote-ref"><a href="#fn1" id="fnref1:19">[1:19]</a></sup></p>
@@ -319,7 +319,7 @@
       <span class="hljs-attr">max_turns:</span> <span class="hljs-number">10</span>
 </code></pre>
 <h3 id="section-4-3">3. 研究智能体（Research Agents）</h3>
-<p>研究任务没有非黑即白的单元测试，“全面”“准确”高度依赖业务语境，且网络信息不断变化。<strong>BrowseComp</strong> 的解法是构造“难检索、易验证”的开放网络大海捞针题。<sup class="footnote-ref"><a href="#fn1" id="fnref1:20">[1:20]</a></sup><sup class="footnote-ref"><a href="#fn10" id="fnref10:1">[10:1]</a></sup> 而在开放综合报告场景里，Anthropic 建议组合**忠实度（Groundedness）、覆盖率（Coverage）与信源权威性（Source Quality）**检查，并高频对照领域专家校准。<sup class="footnote-ref"><a href="#fn1" id="fnref1:21">[1:21]</a></sup></p>
+<p>研究任务没有非黑即白的单元测试，“全面”“准确”高度依赖业务语境，且网络信息不断变化。<strong>BrowseComp</strong> 的解法是构造“难检索、易验证”的开放网络大海捞针题。<sup class="footnote-ref"><a href="#fn1" id="fnref1:20">[1:20]</a></sup><sup class="footnote-ref"><a href="#fn10" id="fnref10:1">[10:1]</a></sup> 而在开放综合报告场景里，Anthropic 建议组合<strong>忠实度（Groundedness）、覆盖率（Coverage）与信源权威性（Source Quality）</strong>检查，并高频对照领域专家校准。<sup class="footnote-ref"><a href="#fn1" id="fnref1:21">[1:21]</a></sup></p>
 <p>以下是按该思路构造的一个企业调研任务样例（延伸示例）：</p>
 <pre><code class="language-yaml"><span class="hljs-attr">task:</span>
   <span class="hljs-attr">id:</span> <span class="hljs-string">&quot;research-q3-competitor-brief_1&quot;</span>
@@ -404,7 +404,7 @@
 <li><strong>回归评测（Regression Evals）</strong>：要求接近 100% 通过率，接入 CI/CD 守住线上底线；每当一批能力评测稳定达标，就让它们“毕业”并入回归集。</li>
 </ul>
 <p>视频编辑平台 <strong>Descript</strong> 围绕“别搞坏项目、按要求做、做得好”并行维护质量集与回归集；应用生成平台 <strong>Bolt</strong> 用三个月补齐静态分析、浏览器实测与 LLM 裁判组合；<strong>Claude Code</strong> 也从早期内部试用逐步扩展到文件编辑、简洁度乃至防过度工程化评测，把评测变成了产品与研究团队间最高效的沟通语言。<sup class="footnote-ref"><a href="#fn1" id="fnref1:40">[1:40]</a></sup></p>
-<p>当然，自动化评测并不能替代一切。Anthropic 借用安全工程中的**瑞士奶酪模型（Swiss Cheese Model）**说明：每一层手段都有各自的孔洞，唯有把多层机制叠加起来，漏过一层的故障才会被下一层接住。<sup class="footnote-ref"><a href="#fn1" id="fnref1:41">[1:41]</a></sup></p>
+<p>当然，自动化评测并不能替代一切。Anthropic 借用安全工程中的<strong>瑞士奶酪模型（Swiss Cheese Model）</strong>说明：每一层手段都有各自的孔洞，唯有把多层机制叠加起来，漏过一层的故障才会被下一层接住。<sup class="footnote-ref"><a href="#fn1" id="fnref1:41">[1:41]</a></sup></p>
 <figure><img src="/content/posts/anthropic-agent-evals/orig-05-swiss-cheese-model.png" alt="图 8　瑞士奶酪模型：自动化评测、人工轨迹审查、生产监控、A/B 测试与用户反馈共同组成多层防御。来源：Anthropic 原文。" loading="lazy" decoding="async" width="4584" height="2580"><figcaption>图 8　瑞士奶酪模型：自动化评测、人工轨迹审查、生产监控、A/B 测试与用户反馈共同组成多层防御。来源：Anthropic 原文。</figcaption></figure>
 <table>
 <thead>
